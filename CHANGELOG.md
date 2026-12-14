@@ -33,7 +33,17 @@
   New folders `calamares-3.4.2.r38.g2050c63-2` / `calamares-next-3.4.2.r38.g2050c63-2`: `pkgver=` now matches the
   fork HEAD, else makepkg resets pkgrel to 1 and the -25/-24 builds came out as r38-1 (a rebuild would repeat it).
 
+- **Partition page crash fixed (patch 0008, our own; not upstream yet).** Picking a swap option on Erase disk
+  (and other changes there) sometimes killed the installer: segfaults in `ColorUtils::colorForPartition`,
+  `PartitionModel::data` or Qt's painting. Cause: `BootLoaderModel::updateInternal()` called
+  `QStandardItemModel::clear()`, which starts a model reset of its own inside the one `update()`/`init()` already
+  hold; Qt 6 warns "beginResetModel called ... without calling endResetModel first", rejects the outer
+  `endResetModel()`, and the views keep pointers to removed rows. Now `removeRows(0, rowCount())`. Measured on a BIOS
+  VM: before 1 crash in 5 runs and ~11 warnings per run; after 0 crashes in 10 runs, 0 warnings; a full BIOS install
+  still lists "Master Boot Record of vda" and installs GRUB there.
+
 ### Files Modified
+- `calamares-3.4.2.r38.g2050c63-3/`, `calamares-next-3.4.2.r38.g2050c63-3/` (new, patch 0008)
 - `calamares-3.4.2.r38.g2050c63-2/`, `calamares-next-3.4.2.r38.g2050c63-2/` (new, patch 0007)
 - `calamares-3.4.2.r4.g841b478-25/`, `calamares-next-3.4.2.r4.g841b478-24/` (new, fork sync)
 - `calamares-3.4.2.r4.g841b478-24/` and `calamares-next-3.4.2.r4.g841b478-23/` (new)

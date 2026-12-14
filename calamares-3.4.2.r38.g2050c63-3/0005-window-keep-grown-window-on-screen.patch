@@ -1,0 +1,32 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] window: keep a grown window on the screen
+
+A long Summary page asks the main window to grow. The height was bounded by the
+screen without the title bar and borders, and the window was not moved, so its
+Back / Install buttons ended below the bottom of a 1080p screen.
+---
+--- a/src/calamares/CalamaresWindow.cpp
++++ b/src/calamares/CalamaresWindow.cpp
+@@ -551,10 +551,21 @@ CalamaresWindow::ensureSize( QSize size )
+         return;
+     }
+ 
+-    auto h = qBound( 0, mainGeometry.height() + embiggenment, availableSize.height() );
++    // The title bar and borders count too: bounding only the inner height let a long Summary page grow the
++    // window past the bottom of the screen, taking the Back / Install buttons with it.
++    const int frame = qMax( 0, frameGeometry().height() - geometry().height() );
++    auto h = qBound( 0, mainGeometry.height() + embiggenment, availableSize.height() - frame );
+     auto w = this->size().width();
+ 
+     resize( w, h );
++
++    // A window that grew downwards from the centre can still hang below the screen: move it up so all of it shows.
++    const QRect available = screen()->availableGeometry();
++    const int bottom = frameGeometry().top() + h + frame - 1;
++    if ( bottom > available.bottom() )
++    {
++        move( frameGeometry().left(), qMax( available.top(), available.bottom() - h - frame + 1 ) );
++    }
+ }
+ 
+ void
