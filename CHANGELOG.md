@@ -19,7 +19,15 @@
 - Folders copied from -23 / -22 (pkgrel 24 / 23); 0001-0003 are byte-identical to KIROTUX-PKG-BUILD/kirotux-calamares,
   the source is the same fork HEAD (pkgver r20.gd62849a), where 0004-0006 were built and tested (picard, riker, Yoga).
 
+- **Fork synced with upstream (Calamares moved to Codeberg):** `codeberg.org/erikdubois/calamares` fast-forwarded
+  18 commits to upstream 2050c6313 (2026-12-12), incl. #2551 "[luksbootkeyfile] Skip the key file when the initramfs
+  is on the ESP" (security: with systemd-boot the LUKS key file sat in the initramfs on the unencrypted EFI
+  partition), reverse-order umount and the ZFS cmdline fix. New folders `calamares-…-25` / `calamares-next-…-24`
+  (pkgrel only; patches 0001-0006 all apply on the new HEAD, checked in a worktree). The configs set
+  `luksbootkeyfile.conf` so the fix knows the bootloader.
+
 ### Files Modified
+- `calamares-3.4.2.r4.g841b478-25/`, `calamares-next-3.4.2.r4.g841b478-24/` (new, fork sync)
 - `calamares-3.4.2.r4.g841b478-24/` and `calamares-next-3.4.2.r4.g841b478-23/` (new)
 
 ## 2026.11.28 — calamares + calamares-next: the module skip list works again
