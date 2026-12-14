@@ -5,6 +5,23 @@
 
 ---
 
+## 2026.12.14
+
+### What Changed
+- **New builds `calamares-3.4.2.r4.g841b478-24` and `calamares-next-3.4.2.r4.g841b478-23`** (Erik: "Now", "On all"):
+  the three Calamares fixes from the KiroTux XFCE test round, the same patches as kirotux-calamares -6.
+  - **0004** Summary page wraps long lines instead of running off the page.
+  - **0005** a long Summary page no longer grows the window below a 1080p screen's edge (Back / Install hidden).
+  - **0006** an encrypted btrfs root (fs `Btrfs` in GlobalStorage) keeps its subvolume lines in fstab and the btrfs
+    module in the initramfs (with kiro-calamares-config's `kiro_bootloader` fix: no more emergency mode).
+
+### Technical Details
+- Folders copied from -23 / -22 (pkgrel 24 / 23); 0001-0003 are byte-identical to KIROTUX-PKG-BUILD/kirotux-calamares,
+  the source is the same fork HEAD (pkgver r20.gd62849a), where 0004-0006 were built and tested (picard, riker, Yoga).
+
+### Files Modified
+- `calamares-3.4.2.r4.g841b478-24/` and `calamares-next-3.4.2.r4.g841b478-23/` (new)
+
 ## 2026.11.28 — calamares + calamares-next: the module skip list works again
 
 ### What Changed
