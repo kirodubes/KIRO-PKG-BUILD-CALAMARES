@@ -26,7 +26,15 @@
   (pkgrel only; patches 0001-0006 all apply on the new HEAD, checked in a worktree). The configs set
   `luksbootkeyfile.conf` so the fix knows the bootloader.
 
+- **Swap works again with kpmcore 26.12 (patch 0007 = upstream PR #2560, not merged yet; Garuda ships it).** Arch's
+  kpmcore 26.12 (2026-12-04) made Calamares store translated filesystem names for every partition ("Btrfs", "XFS",
+  "Linux swap"): a swap partition was left out of fstab, no `resume=` (no hibernation), a second passphrase prompt for
+  encrypted swap. Found by comparing other distros' Calamares (HQ STUDIES/CALAMARES-OTHER-DISTROS-FIXES-2026-12.md).
+  New folders `calamares-3.4.2.r38.g2050c63-2` / `calamares-next-3.4.2.r38.g2050c63-2`: `pkgver=` now matches the
+  fork HEAD, else makepkg resets pkgrel to 1 and the -25/-24 builds came out as r38-1 (a rebuild would repeat it).
+
 ### Files Modified
+- `calamares-3.4.2.r38.g2050c63-2/`, `calamares-next-3.4.2.r38.g2050c63-2/` (new, patch 0007)
 - `calamares-3.4.2.r4.g841b478-25/`, `calamares-next-3.4.2.r4.g841b478-24/` (new, fork sync)
 - `calamares-3.4.2.r4.g841b478-24/` and `calamares-next-3.4.2.r4.g841b478-23/` (new)
 
