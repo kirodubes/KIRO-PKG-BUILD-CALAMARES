@@ -30,6 +30,9 @@
 - After the ISO test passed, production `calamares` got the same file and PKGBUILD change (Erik: "y"), published as
   `calamares 3.4.2.r38.g2050c63-4`. Both -4 folders now hold the same files; the PKGBUILDs differ only in name,
   conflicts and provides.
+- **Patch 0008 sent upstream as Calamares/calamares PR #2563** (Erik: "y"), opened with Codeberg's push-to-PR
+  (`git push … HEAD:refs/for/calamares/<topic>`, description as `{base64}`). Once it is merged and the fork is
+  synced, drop 0008 from both PKGBUILDs.
 - Still English: status lines of Kiro's own Python modules in kiro-calamares-config (no gettext there, e.g.
   "Execute NVIDIA package removal…").
 
