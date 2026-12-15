@@ -33,6 +33,11 @@
 - **Patch 0008 sent upstream as Calamares/calamares PR #2563** (Erik: "y"), opened with Codeberg's push-to-PR
   (`git push … HEAD:refs/for/calamares/<topic>`, description as `{base64}`). Once it is merged and the fork is
   synced, drop 0008 from both PKGBUILDs.
+- **Dutch Python-module messages complete:** upstream's `lang/python/nl/.../python.po` missed 27 of 83 (mostly error
+  texts); `python_nl.po` (83/83, `msgfmt --check` clean) ships next to the PKGBUILD in both -4 folders and `prepare()`
+  copies it over. Not built yet: rides along with the next calamares / calamares-next build.
+- **Both Dutch files are on Transifex** (Erik's nl translator account, `~/.bin/transifex.sh`): main resource 882/882,
+  python 83/83, only the missing strings uploaded (304 + 27 created, 0 existing changed).
 - Still English: status lines of Kiro's own Python modules in kiro-calamares-config (no gettext there, e.g.
   "Execute NVIDIA package removal…").
 
