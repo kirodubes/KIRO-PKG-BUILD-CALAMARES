@@ -29,6 +29,9 @@
   kiro-next-v26.12.15 ISO: at 1360x768 the window is 705 + title bar, fully on screen, buttons visible on Welcome
   and Summary; at 1920x1080 still 1200x800, centered.
 
+- **Published as `calamares` and `calamares-next 3.4.2.r38.g2050c63-5`** (one batch, kiro_repo): the extended 0005
+  plus the complete Dutch `python.po` (83/83) that had been waiting for the next build.
+
 ### Technical Details
 - `calamares_nl.ts` ships next to the PKGBUILD and `prepare()` copies it over `lang/calamares_nl.ts`; the build
   compiles it as usual. It was regenerated with `lupdate -no-obsolete` over the same source folders upstream's
@@ -63,6 +66,8 @@
 - `calamares-3.4.2.r38.g2050c63-3/PKGBUILD`, `calamares-3.4.2.r38.g2050c63-3/calamares_nl.ts` (new)
 
 - `calamares-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch`, `calamares-next-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch` (extended), both PKGBUILDs (sha256); the -4 patch files are now committed too
+
+- `calamares-3.4.2.r38.g2050c63-5/`, `calamares-next-3.4.2.r38.g2050c63-5/` (new, built and published)
 
 ---
 
