@@ -5,6 +5,34 @@
 
 ---
 
+## 2026.12.15
+
+### What Changed
+- **calamares-next: complete Dutch translation.** Upstream's Dutch file left 304 of 882 strings untranslated, so
+  parts of the Summary page ("Set timezone to…", the keyboard and partition lines), the "Continue with Installation?"
+  dialog and many install-progress lines stayed English. It also lacked 20 strings the code has gained since
+  upstream last refreshed its translation files ("Toggle log", the filesystem-restriction warnings, erofs). All 900 are
+  now translated.
+- Tested in a throwaway QEMU VM on the kiro-v26.12.13 live ISO, Calamares in Nederlands: Welcome to Finish fully
+  Dutch, including the Summary, the confirm dialog and the install progress; the install itself completed.
+
+### Technical Details
+- `calamares_nl.ts` ships next to the PKGBUILD and `prepare()` copies it over `lang/calamares_nl.ts`; the build
+  compiles it as usual. It was regenerated with `lupdate -no-obsolete` over the same source folders upstream's
+  `ci/txpush.sh` uses, so it matches the fork's code (fork HEAD 2050c63; the fork's Dutch file equals upstream's).
+- Same informal "je" and terms as the existing Dutch strings (Setup = "voorbereiding", mount = "aankoppelen",
+  flags = "vlaggen"); placeholders, HTML tags, accelerators and plural forms checked against the English;
+  `lrelease`: 900 finished, 0 unfinished.
+- Only `calamares-next` for now; `calamares` follows once Erik has seen it.
+- Still English: status lines of Kiro's own Python modules in kiro-calamares-config (no gettext there, e.g.
+  "Execute NVIDIA package removal…").
+
+### Files Modified
+- `calamares-next-3.4.2.r38.g2050c63-3/PKGBUILD`
+- `calamares-next-3.4.2.r38.g2050c63-3/calamares_nl.ts` (new)
+
+---
+
 ## 2026.12.14
 
 ### What Changed
