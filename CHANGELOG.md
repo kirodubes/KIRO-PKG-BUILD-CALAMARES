@@ -20,6 +20,15 @@
   install ran in Dutch ("Log tonen/verbergen" included) and succeeded; the installed system booted to a Dutch SDDM
   with `nl_BE.UTF-8`, the `be` keyboard and Europe/Brussels, no failed units, and the test user logged in to XFCE.
 
+- **calamares + calamares-next: the installer fits a 768-pixel screen (patch 0005 extended).** On a 1366x768
+  laptop the window opened with Back / Next / Install / Cancel below the bottom of the screen, on every page: our
+  branding asks for 1200x800, Calamares capped the height at the free screen height but forgot the title bar, and
+  never moved the window up. Patch 0005 already fixed that for a window that grows (long Summary); it now also fits
+  the starting size. Found while checking 0005 against stock Calamares (stock has the same bug with our branding;
+  0005 itself stays Kiro-only: a stock Summary never grows at 1080p). Tested in a throwaway QEMU VM on the
+  kiro-next-v26.12.15 ISO: at 1360x768 the window is 705 + title bar, fully on screen, buttons visible on Welcome
+  and Summary; at 1920x1080 still 1200x800, centered.
+
 ### Technical Details
 - `calamares_nl.ts` ships next to the PKGBUILD and `prepare()` copies it over `lang/calamares_nl.ts`; the build
   compiles it as usual. It was regenerated with `lupdate -no-obsolete` over the same source folders upstream's
@@ -41,10 +50,19 @@
 - Still English: status lines of Kiro's own Python modules in kiro-calamares-config (no gettext there, e.g.
   "Execute NVIDIA package removal…").
 
+- Extended 0005: a private `keepOnScreen()` bounds the height by the free screen height minus the frame and moves
+  the window up when its bottom is below the screen; `ensureSize()` calls it after growing. The frame is only known
+  after the window manager frames the window (at show time frame = inner geometry), so a `moveEvent()` override runs
+  the fit once, on the first move with a real frame (the WM moves the window down to make room for the title bar),
+  and then leaves placement to the user. The new 0005 applies on clean 2050c63 with 0001-0004 before it and
+  0006-0008 after it.
+
 ### Files Modified
 - `calamares-next-3.4.2.r38.g2050c63-3/PKGBUILD`
 - `calamares-next-3.4.2.r38.g2050c63-3/calamares_nl.ts` (new)
 - `calamares-3.4.2.r38.g2050c63-3/PKGBUILD`, `calamares-3.4.2.r38.g2050c63-3/calamares_nl.ts` (new)
+
+- `calamares-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch`, `calamares-next-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch` (extended), both PKGBUILDs (sha256); the -4 patch files are now committed too
 
 ---
 
