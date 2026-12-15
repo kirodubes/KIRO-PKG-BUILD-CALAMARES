@@ -44,7 +44,7 @@
     minimum recommended size … MiB.You can continue…" in every language.
   - **Install progress texts are no longer garbled** (patch 0013): a progress line such as "Removing 5 packages."
     could show as "Removing 5 pckages." or with random characters. A Calamares engine bug (use-after-free), found
-    in the KiroTux test rounds.
+    in the KiroTux test rounds; the fix itself is compile- and apply-checked only, not yet through a test round.
   - **Step names in the sidebar follow a language change** (patch 0009, deferred one event-loop pass so Summary has
     retranslated its own title).
   - **Dutch installer wording:** informal "je" throughout (keyboard test field, computer-name and password hints,
