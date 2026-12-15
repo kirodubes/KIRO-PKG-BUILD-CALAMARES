@@ -27,7 +27,9 @@
 - Same informal "je" and terms as the existing Dutch strings (Setup = "voorbereiding", mount = "aankoppelen",
   flags = "vlaggen"); placeholders, HTML tags, accelerators and plural forms checked against the English;
   `lrelease`: 900 finished, 0 unfinished.
-- After the ISO test passed, production `calamares` got the same file and PKGBUILD change (Erik: "y").
+- After the ISO test passed, production `calamares` got the same file and PKGBUILD change (Erik: "y"), published as
+  `calamares 3.4.2.r38.g2050c63-4`. Both -4 folders now hold the same files; the PKGBUILDs differ only in name,
+  conflicts and provides.
 - Still English: status lines of Kiro's own Python modules in kiro-calamares-config (no gettext there, e.g.
   "Execute NVIDIA package removal…").
 
