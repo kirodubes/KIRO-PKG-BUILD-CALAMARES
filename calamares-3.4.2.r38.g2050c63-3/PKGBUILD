@@ -65,7 +65,8 @@ source=("calamares::git+https://codeberg.org/erikdubois/calamares"
         "0005-window-keep-grown-window-on-screen.patch"
         "0006-fs-name-case-btrfs-luks.patch"
         "0007-kpmcore-26.12-untranslated-fs-names.patch"
-        "0008-bootloadermodel-no-nested-reset.patch")
+        "0008-bootloadermodel-no-nested-reset.patch"
+        "calamares_nl.ts")
 sha256sums=('SKIP'
             '440421000b96f1838f7a14b0cd65961099c8a93285234d734c85046af76e1449'
             '4a5b19d5e274e11f6e3d1d17fcab87a5099322e1b4787791f8da0b730eff9fe2'
@@ -78,7 +79,8 @@ sha256sums=('SKIP'
             '19ec9a117047de72a65fe6722ee44f22e0badb99f0cf7a972a4e51f48cc02a69'
             '90a443dc31489e678ffcf6be185c7b6146f747ed56686e657f878a6f92dc6111'
             'd2bdf410a858fa32c47b864bd2fee5ef5224b89545cd343ffe72b0c3da0b5c16'
-            'a6ea02dd19f073583f39997fde18febd3f4102cf2fcaedeb139695a270a01552')
+            'a6ea02dd19f073583f39997fde18febd3f4102cf2fcaedeb139695a270a01552'
+            '416fcb0cf004b30c3d2c9dae465d8f1754c4f37fc50c1b82ae6b1d1302bdd641')
 
 prepare() {
 	#cp -rv ../modules/* "$srcdir/$_pkgname/src/modules/"
@@ -109,6 +111,8 @@ prepare() {
 	# BootLoaderModel nested a model reset (clear() inside begin/endResetModel): the partition page crashed on a swap change.
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0008-bootloadermodel-no-nested-reset.patch"
 
+	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
+	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"
 	sed -i -e 's/"Install configuration files" OFF/"Install configuration files" ON/' "$srcdir/$_pkgname/CMakeLists.txt"
 	sed -i -e "s/desired_size = 512 \* 1024 \* 1024  \# 512MiB/desired_size = 512 \* 1024 \* 1024 \* 16  \# 8589MiB/" "$srcdir/$_pkgname/src/modules/fstab/main.py"
 
