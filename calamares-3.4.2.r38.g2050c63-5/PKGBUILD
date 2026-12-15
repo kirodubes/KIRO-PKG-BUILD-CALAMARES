@@ -70,6 +70,7 @@ source=("calamares::git+https://codeberg.org/erikdubois/calamares"
         "0010-services-systemd-skip-absent-optional-units.patch"
         "0011-partition-align-new-luks-partitions-to-4k.patch"
         "0012-partition-space-between-efi-warning-sentences.patch"
+        "0013-pyboost-keep-python-results-alive-for-extract.patch"
         "calamares_nl.ts"
         "python_nl.po")
 sha256sums=('SKIP'
@@ -89,6 +90,7 @@ sha256sums=('SKIP'
             '4b15fe1c298e507a0481e55410c30362c65dafd7716297592a7824a1454beedc'
             '6637b23f9524f58a90fb64230b79a544738aef0f26d61f9708a9dc0bd4af7886'
             '8b5339b9dd7c325d6f21d2b11f6ce3943adfc3fccf1ec1dce333d886f22e8e3f'
+            '6c6376a0eb9569770fbac61d445a84148cc4e9ee2562b0c889a81a10b21960ad'
             '8c9f308c5313fad092374d60d01d115970756abe4b011ed59ee549c20eb84de4'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2')
 
@@ -133,6 +135,9 @@ prepare() {
 
 	# The "EFI system partition recommendation" warning glued its three sentences together without spaces.
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0012-partition-space-between-efi-warning-sentences.patch"
+
+	# Progress texts like "Removing 5 packages." showed as "Removing 5 pckages.": bp::extract read a freed Python str.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0013-pyboost-keep-python-results-alive-for-extract.patch"
 
 	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"

@@ -42,6 +42,9 @@
     aligned").
   - **The EFI-size warning has spaces between its sentences** (patch 0012): it read "…suitable filesystem.The
     minimum recommended size … MiB.You can continue…" in every language.
+  - **Install progress texts are no longer garbled** (patch 0013): a progress line such as "Removing 5 packages."
+    could show as "Removing 5 pckages." or with random characters. A Calamares engine bug (use-after-free), found
+    in the KiroTux test rounds.
   - **Step names in the sidebar follow a language change** (patch 0009, deferred one event-loop pass so Summary has
     retranslated its own title).
   - **Dutch installer wording:** informal "je" throughout (keyboard test field, computer-name and password hints,
@@ -90,6 +93,13 @@
   behave as before.
 - `calamares_nl.ts` = KiroTux's file: the diff with ours was exactly these 21 strings, nothing KiroTux-specific;
   xmllint clean. `pkgrel` stays 5 in the -5 folders: the flow copies them to -6 and sets pkgrel there.
+- 0013 (= KiroTux 0015, byte-identical): upstream `PythonJob::emitProgress()` built `bp::extract<std::string>` from
+  the temporary returned by a module's `pretty_status_message()`. `bp::extract` keeps only a raw `PyObject*`, the
+  temporary dies at the end of the statement and `result()` reads a freed str (gdb: "Removing 5 p\x00ckages."). Only
+  freshly formatted strings are hit; a module global survives. The fix holds the result in a named `bp::object`;
+  the same pattern in `pythonStringMethod()`, the `run.__doc__` lookup and the dict-key extractors in
+  `PythonHelper.cpp` gets the same treatment. Both changed files compile against a configured Calamares tree
+  without warnings; all 13 patches apply in order on a clean 2050c63. Upstream PR: Erik's call.
 
 ### Files Modified
 - `calamares-next-3.4.2.r38.g2050c63-3/PKGBUILD`
@@ -104,6 +114,8 @@
   `0009-viewmanager-retranslate-sidebar-step-names.patch`, `0010-services-systemd-skip-absent-optional-units.patch`,
   `0011-partition-align-new-luks-partitions-to-4k.patch`, `0012-partition-space-between-efi-warning-sentences.patch`
   (new)
+- `calamares-3.4.2.r38.g2050c63-5/` and `calamares-next-3.4.2.r38.g2050c63-5/`: `PKGBUILD`,
+  `0013-pyboost-keep-python-results-alive-for-extract.patch` (new)
 
 ---
 
