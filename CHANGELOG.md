@@ -15,6 +15,10 @@
   now translated.
 - Tested in a throwaway QEMU VM on the kiro-v26.12.13 live ISO, Calamares in Nederlands: Welcome to Finish fully
   Dutch, including the Summary, the confirm dialog and the install progress; the install itself completed.
+- **Published as `calamares-next 3.4.2.r38.g2050c63-4`** (flow-calamares-next) and tested on a fresh
+  `kiro-next-v26.12.15` ISO: Calamares started in English, switched to Nederlands on the Welcome page, the whole
+  install ran in Dutch ("Log tonen/verbergen" included) and succeeded; the installed system booted to a Dutch SDDM
+  with `nl_BE.UTF-8`, the `be` keyboard and Europe/Brussels, no failed units, and the test user logged in to XFCE.
 
 ### Technical Details
 - `calamares_nl.ts` ships next to the PKGBUILD and `prepare()` copies it over `lang/calamares_nl.ts`; the build
