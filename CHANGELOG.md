@@ -32,6 +32,24 @@
 - **Published as `calamares` and `calamares-next 3.4.2.r38.g2050c63-5`** (one batch, kiro_repo): the extended 0005
   plus the complete Dutch `python.po` (83/83) that had been waiting for the next build.
 
+- **calamares + calamares-next: KiroTux installer bug fixes ported** (Erik's rule: a fix that passed a KiroTux test
+  round goes to Kiro production and -next at once; tested in the kirotux-awesome v26.12.15 rounds on VMs, riker,
+  picard and msi). Not built yet: the next flow-calamares / flow-calamares-next run makes -6.
+  - **The services step no longer warns "Cannot enable systemd unit"** for an optional unit whose package is not on
+    the ISO (ananicy-cpp, tuned, tuned-ppd, firewalld, cups.socket): it skips it with a debug line (patch 0010).
+  - **New encrypted partitions are 4K-aligned** (patch 0011, port of CachyOS 2462d7a): kpmcore 26.12 formats LUKS2
+    with 4096-byte sectors and cryptsetup refused a partition whose size was not a 4K multiple ("Device size is not
+    aligned").
+  - **The EFI-size warning has spaces between its sentences** (patch 0012): it read "…suitable filesystem.The
+    minimum recommended size … MiB.You can continue…" in every language.
+  - **Step names in the sidebar follow a language change** (patch 0009, deferred one event-loop pass so Summary has
+    retranslated its own title).
+  - **Dutch installer wording:** informal "je" throughout (keyboard test field, computer-name and password hints,
+    new-partition-table question, welcome text, four error texts), "Computernaam", "Wisselgeheugen (met
+    Sluimerstand)" without the stray space, "&Versleutel systeem", the New Partition Table button in sentence case
+    without the stray spaces, and a shorter new-partition-table dialog text that no longer wraps into the line
+    above it (title "Partitietabel aanmaken", "GUID-partitietabel (GPT)").
+
 ### Technical Details
 - `calamares_nl.ts` ships next to the PKGBUILD and `prepare()` copies it over `lang/calamares_nl.ts`; the build
   compiles it as usual. It was regenerated with `lupdate -no-obsolete` over the same source folders upstream's
@@ -60,6 +78,19 @@
   and then leaves placement to the user. The new 0005 applies on clean 2050c63 with 0001-0004 before it and
   0006-0008 after it.
 
+- KiroTux port (source: `~/KIROTUX-PKG-BUILD/kirotux-calamares` r38-12): KiroTux 0009 → 0009, 0011 → 0010,
+  0013 → 0011, 0014 → 0012. Not ported: 0010 (Summary encryption/swap line, a feature, not marked as a Kiro bug fix)
+  and 0012 (`kiroEncrypting` for KiroTux's boot-loader page). 0012 was regenerated for Kiro's series (the KiroTux
+  hunk sat 72 lines lower because of its 0010/0012); the other three are byte-identical. All 12 apply in order on a
+  clean 2050c63 without offset or fuzz; the patched services-systemd `main.py` passes py_compile.
+- 0009 was written for KiroTux's QML step bar (`sidebar: qml`); Kiro uses `sidebar: widget`, which reads the same
+  model, so here it only makes the view repaint the step names right after the language change.
+- 0010 only skips `enable` of a non-mandatory unit with no unit file in the target (`/etc`, `/run`,
+  `/usr/local/lib`, `/usr/lib` systemd dirs; template units check `foo@.service`); mandatory units and real failures
+  behave as before.
+- `calamares_nl.ts` = KiroTux's file: the diff with ours was exactly these 21 strings, nothing KiroTux-specific;
+  xmllint clean. `pkgrel` stays 5 in the -5 folders: the flow copies them to -6 and sets pkgrel there.
+
 ### Files Modified
 - `calamares-next-3.4.2.r38.g2050c63-3/PKGBUILD`
 - `calamares-next-3.4.2.r38.g2050c63-3/calamares_nl.ts` (new)
@@ -68,6 +99,11 @@
 - `calamares-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch`, `calamares-next-3.4.2.r38.g2050c63-4/0005-window-keep-grown-window-on-screen.patch` (extended), both PKGBUILDs (sha256); the -4 patch files are now committed too
 
 - `calamares-3.4.2.r38.g2050c63-5/`, `calamares-next-3.4.2.r38.g2050c63-5/` (new, built and published)
+
+- `calamares-3.4.2.r38.g2050c63-5/` and `calamares-next-3.4.2.r38.g2050c63-5/`: `PKGBUILD`, `calamares_nl.ts`,
+  `0009-viewmanager-retranslate-sidebar-step-names.patch`, `0010-services-systemd-skip-absent-optional-units.patch`,
+  `0011-partition-align-new-luks-partitions-to-4k.patch`, `0012-partition-space-between-efi-warning-sentences.patch`
+  (new)
 
 ---
 

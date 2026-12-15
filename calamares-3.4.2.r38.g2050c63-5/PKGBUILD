@@ -66,6 +66,10 @@ source=("calamares::git+https://codeberg.org/erikdubois/calamares"
         "0006-fs-name-case-btrfs-luks.patch"
         "0007-kpmcore-26.12-untranslated-fs-names.patch"
         "0008-bootloadermodel-no-nested-reset.patch"
+        "0009-viewmanager-retranslate-sidebar-step-names.patch"
+        "0010-services-systemd-skip-absent-optional-units.patch"
+        "0011-partition-align-new-luks-partitions-to-4k.patch"
+        "0012-partition-space-between-efi-warning-sentences.patch"
         "calamares_nl.ts"
         "python_nl.po")
 sha256sums=('SKIP'
@@ -81,7 +85,11 @@ sha256sums=('SKIP'
             '90a443dc31489e678ffcf6be185c7b6146f747ed56686e657f878a6f92dc6111'
             'd2bdf410a858fa32c47b864bd2fee5ef5224b89545cd343ffe72b0c3da0b5c16'
             'a6ea02dd19f073583f39997fde18febd3f4102cf2fcaedeb139695a270a01552'
-            '416fcb0cf004b30c3d2c9dae465d8f1754c4f37fc50c1b82ae6b1d1302bdd641'
+            '93d64528fc5bd55f711faa32ccdc618d664e66822560128a7a8292d7390560f1'
+            '4b15fe1c298e507a0481e55410c30362c65dafd7716297592a7824a1454beedc'
+            '6637b23f9524f58a90fb64230b79a544738aef0f26d61f9708a9dc0bd4af7886'
+            '8b5339b9dd7c325d6f21d2b11f6ce3943adfc3fccf1ec1dce333d886f22e8e3f'
+            '8c9f308c5313fad092374d60d01d115970756abe4b011ed59ee549c20eb84de4'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2')
 
 prepare() {
@@ -112,6 +120,19 @@ prepare() {
 
 	# BootLoaderModel nested a model reset (clear() inside begin/endResetModel): the partition page crashed on a swap change.
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0008-bootloadermodel-no-nested-reset.patch"
+
+	# Step names in the sidebar are refreshed after a language change on the Welcome page (deferred one event-loop pass,
+	# so Summary has retranslated its own title first). KiroTux r38-8; written for its QML step bar.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0009-viewmanager-retranslate-sidebar-step-names.patch"
+
+	# services-systemd warned "Cannot enable" for an optional unit whose package is not on the ISO; skip it instead.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0010-services-systemd-skip-absent-optional-units.patch"
+
+	# kpmcore 26.12 formats LUKS2 with --sector-size 4096: a new LUKS partition not 4K-aligned failed (CachyOS 2462d7a).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0011-partition-align-new-luks-partitions-to-4k.patch"
+
+	# The "EFI system partition recommendation" warning glued its three sentences together without spaces.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0012-partition-space-between-efi-warning-sentences.patch"
 
 	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"

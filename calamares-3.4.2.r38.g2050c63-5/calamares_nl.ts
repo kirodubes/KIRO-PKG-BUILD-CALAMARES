@@ -736,7 +736,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/ChoicePage.cpp" line="1227"/>
         <source>An EFI system partition cannot be found anywhere on this system. Please go back and use manual partitioning to set up %1.</source>
         <comment>@info, %1 is product name</comment>
-        <translation>Er werd geen EFI systeempartitie gevonden op dit systeem. Gelieve terug te gaan en manueel te partitioneren om %1 in te stellen.</translation>
+        <translation>Er werd geen EFI systeempartitie gevonden op dit systeem. Ga terug en partitioneer handmatig om %1 in te stellen.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/ChoicePage.cpp" line="1236"/>
@@ -833,7 +833,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/ChoicePage.cpp" line="1608"/>
         <source>Swap (with Hibernate)</source>
         <comment>@label</comment>
-        <translation>Wisselgeheugen ( met Sluimerstand)</translation>
+        <translation>Wisselgeheugen (met Sluimerstand)</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/ChoicePage.cpp" line="1611"/>
@@ -1272,7 +1272,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionDialogHelpers.cpp" line="95"/>
         <source>Mountpoint already in use. Please select another one.</source>
         <comment>@info</comment>
-        <translation>Aankoppelpunt reeds in gebruik. Gelieve een andere te kiezen.</translation>
+        <translation>Aankoppelpunt is al in gebruik. Kies een ander.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionDialogHelpers.cpp" line="100"/>
@@ -1356,12 +1356,12 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/CreatePartitionTableDialog.ui" line="24"/>
         <source>Create Partition Table</source>
-        <translation>Maak Partitietabel</translation>
+        <translation>Partitietabel aanmaken</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/CreatePartitionTableDialog.ui" line="43"/>
         <source>Creating a new partition table will delete all existing data on the disk.</source>
-        <translation>Een nieuwe partitietabel aanmaken zal alle bestaande gegevens op de schijf wissen.</translation>
+        <translation>Een nieuwe partitietabel wist alle gegevens op de schijf.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/CreatePartitionTableDialog.ui" line="69"/>
@@ -1376,7 +1376,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/CreatePartitionTableDialog.ui" line="86"/>
         <source>GUID Partition Table (GPT)</source>
-        <translation>GUID Partitietabel (GPT)</translation>
+        <translation>GUID-partitietabel (GPT)</translation>
     </message>
 </context>
 <context>
@@ -1666,7 +1666,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/EncryptWidget.ui" line="36"/>
         <source>En&amp;crypt system</source>
-        <translation>En&amp;crypteer systeem</translation>
+        <translation>&amp;Versleutel systeem</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/EncryptWidget.ui" line="43"/>
@@ -1688,7 +1688,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/EncryptWidget.cpp" line="182"/>
         <source>Please enter the same passphrase in both boxes.</source>
         <comment>@tooltip</comment>
-        <translation>Gelieve in beide velden dezelfde wachtwoordzin in te vullen.</translation>
+        <translation>Vul in beide velden dezelfde wachtwoordzin in.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/EncryptWidget.cpp" line="172"/>
@@ -2132,7 +2132,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
         <location filename="../calbuild/src/calamares/src/modules/interactiveterminal/InteractiveTerminalPage.cpp" line="52"/>
         <source>Please install KDE Konsole and try again!</source>
         <comment>@info</comment>
-        <translation>Gelieve KDE Konsole te installeren en opnieuw te proberen!</translation>
+        <translation>Installeer KDE Konsole en probeer het opnieuw!</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/interactiveterminal/InteractiveTerminalPage.cpp" line="127"/>
@@ -3044,7 +3044,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/keyboard/KeyboardPage.ui" line="146"/>
         <source>Type here to test your keyboard</source>
-        <translation>Typ hier om uw toetsenbord te testen</translation>
+        <translation>Typ hier om je toetsenbord te testen</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/keyboard/KeyboardPage.ui" line="153"/>
@@ -3083,17 +3083,17 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/users/page_usersetup.ui" line="247"/>
         <source>&lt;small&gt;This name will be used if you make the computer visible to others on a network.&lt;/small&gt;</source>
-        <translation>&lt;small&gt;Deze naam zal worden gebruikt als u de computer zichtbaar maakt voor anderen op een netwerk.&lt;/ small&gt;</translation>
+        <translation>&lt;small&gt;Deze naam wordt gebruikt als je de computer zichtbaar maakt voor anderen op een netwerk.&lt;/small&gt;</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/users/page_usersetup.ui" line="250"/>
         <source>Computer Name</source>
-        <translation>Computer Naam</translation>
+        <translation>Computernaam</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/users/page_usersetup.ui" line="325"/>
         <source>Choose a password to keep your account safe.</source>
-        <translation>Kies een wachtwoord om uw account veilig te houden.</translation>
+        <translation>Kies een wachtwoord om je account veilig te houden.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/users/page_usersetup.ui" line="349"/>
@@ -3288,7 +3288,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionPage.ui" line="91"/>
         <source>New Partition &amp;Table</source>
-        <translation>Nieuwe Partitie &amp; Tabel</translation>
+        <translation>Nieuwe partitie&amp;tabel</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionPage.ui" line="111"/>
@@ -3333,7 +3333,7 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionPage.cpp" line="231"/>
         <source>Are you sure you want to create a new partition table on %1?</source>
-        <translation>Weet u zeker dat u een nieuwe partitie tabel wil maken op %1?</translation>
+        <translation>Weet je zeker dat je een nieuwe partitietabel wilt maken op %1?</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/partition/gui/PartitionPage.cpp" line="266"/>
@@ -5248,7 +5248,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq.qml" line="180"/>
         <source>This name will be used if you make the computer visible to others on a network.</source>
-        <translation>Deze naam zal worden gebruikt als u de computer zichtbaar maakt voor anderen op een netwerk.</translation>
+        <translation>Deze naam wordt gebruikt als je de computer zichtbaar maakt voor anderen op een netwerk.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq.qml" line="193"/>
@@ -5263,7 +5263,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq.qml" line="211"/>
         <source>Choose a password to keep your account safe.</source>
-        <translation>Kies een wachtwoord om uw account veilig te houden.</translation>
+        <translation>Kies een wachtwoord om je account veilig te houden.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq.qml" line="221"/>
@@ -5381,7 +5381,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq-qt6.qml" line="179"/>
         <source>This name will be used if you make the computer visible to others on a network.</source>
-        <translation>Deze naam zal worden gebruikt als u de computer zichtbaar maakt voor anderen op een netwerk.</translation>
+        <translation>Deze naam wordt gebruikt als je de computer zichtbaar maakt voor anderen op een netwerk.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq-qt6.qml" line="192"/>
@@ -5396,7 +5396,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq-qt6.qml" line="210"/>
         <source>Choose a password to keep your account safe.</source>
-        <translation>Kies een wachtwoord om uw account veilig te houden.</translation>
+        <translation>Kies een wachtwoord om je account veilig te houden.</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/usersq/usersq-qt6.qml" line="220"/>
@@ -5466,7 +5466,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
         <source>&lt;h3&gt;Welcome to the %1 &lt;quote&gt;%2&lt;/quote&gt; installer&lt;/h3&gt;
             &lt;p&gt;This program will ask you some questions and set up %1 on your computer.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;Welkom bij het %1 &lt;quote&gt;%2&lt;/quote&gt; installatieprogramma&lt;/h3&gt;
-&lt;p&gt;Dit programma zal je enkele vragen stellen en %1 op uw computer installeren.&lt;/p&gt;</translation>
+&lt;p&gt;Dit programma zal je enkele vragen stellen en %1 op je computer installeren.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/welcomeq/welcomeq.qml" line="69"/>
@@ -5496,7 +5496,7 @@ De verticale schuifbalk is aanpasbaar, de huidige breedte is ingesteld op 10.</t
         <source>&lt;h3&gt;Welcome to the %1 &lt;quote&gt;%2&lt;/quote&gt; installer&lt;/h3&gt;
             &lt;p&gt;This program will ask you some questions and set up %1 on your computer.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;Welkom bij het %1 &lt;quote&gt;%2&lt;/quote&gt; installatieprogramma&lt;/h3&gt;
-&lt;p&gt;Dit programma zal je enkele vragen stellen en %1 op uw computer installeren.&lt;/p&gt;</translation>
+&lt;p&gt;Dit programma zal je enkele vragen stellen en %1 op je computer installeren.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../calbuild/src/calamares/src/modules/welcomeq/welcomeq-qt6.qml" line="69"/>

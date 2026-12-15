@@ -1,0 +1,31 @@
+From 268faff5dc6f0e975841165ceafe946e6999946c Mon Sep 17 00:00:00 2001
+From: kiro <kiro@localhost>
+Date: Tue, 15 Dec 2026 18:31:58 +0100
+Subject: [PATCH] Partition: put a space between the EFI recommendation
+ sentences
+
+The "EFI system partition recommendation" warning glued three translated
+sentences together without spaces ("...suitable filesystem.The minimum
+recommended size ... MiB.You can continue ..."). Join them with a space;
+the tr() strings stay the same so existing translations still match.
+---
+ src/modules/partition/PartitionViewStep.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
+index f19d906..9d48f3c 100644
+--- a/src/modules/partition/PartitionViewStep.cpp
++++ b/src/modules/partition/PartitionViewStep.cpp
+@@ -780,7 +780,8 @@ PartitionViewStep::onLeave()
+             else if ( !okRecommendedSize )
+             {
+                 message = tr( "EFI system partition recommendation" );
+-                description = genericRecommendationMessage + suggestConfiguredSize + possibleFail;
++                description = genericRecommendationMessage + QStringLiteral( " " ) + suggestConfiguredSize
++                    + QStringLiteral( " " ) + possibleFail;
+             }
+ 
+             if ( !message.isEmpty() )
+-- 
+2.56.1
+
