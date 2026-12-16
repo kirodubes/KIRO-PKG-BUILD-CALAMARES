@@ -5,6 +5,36 @@
 
 ---
 
+## 2026.12.16
+
+### What Changed
+- **calamares + calamares-next: each install step shows its own name from the first moment (patch 0014).** Before
+  every Python step (grubcfg, bootloader, packages, …) the progress line flashed the generic English "Running
+  <module> operation…" for a fraction of a second, also in Dutch, before the step's own translated name appeared.
+  Caught on screen in the KiroTux UEFI test round ("Running grubcfg operation…", about 0.3 s). The generic text now
+  shows only for a module that has no name of its own. Same fix as KiroTux patch 0016; compile- and apply-checked,
+  not yet through a test round. Not built yet: the next flow-calamares / flow-calamares-next run makes -7.
+- **Dutch installer: grammar on the Erase-disk option.** "op de geselecteerd opslagmedium" now reads "op het
+  geselecteerde opslagmedium" (the only occurrence in `calamares_nl.ts`).
+
+### Technical Details
+- Root cause: the job queue reports 0% for each job before `exec()` (`JobQueue.cpp` `JobThread::run()`), and a
+  Python job learns its `pretty_name()` only inside `exec()`, after loading the module script. Until then pyboost
+  `PythonJob::prettyStatusMessage()` returned "Running %1 operation…".
+- Fix: `prettyStatusMessage()` returns the description as is (empty before `exec()`); `exec()` stores the generic
+  text only when there is neither `pretty_name()` nor a `run()` docstring (same string and context, so existing
+  translations still match); `JobThread::emitProgress()` skips its 0% fallback to `prettyDescription()` /
+  `prettyName()` for `Calamares::PythonJob` (checked with `QObject::inherits()`), so the screen keeps the previous
+  text for that moment instead of the bare module name. C++ jobs keep the fallback. The pybind11 backend has the same
+  pattern but is not built (`-DWITH_PYBIND11=OFF`) and is left unchanged.
+- Patch 0014 is byte-identical to KiroTux 0016; it applies without fuzz or offset after 0001-0013 on 2050c63.
+- The patch and the `.ts` fix went into the -6 dirs, the newest ones, which flow-calamares copies to -7. The -6 dirs
+  (built and published 2026.12.15) are committed with them.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-6/` and `calamares-next-3.4.2.r38.g2050c63-6/`: `0014-pyboost-show-python-job-name-from-the-start.patch` (new), `PKGBUILD`, `calamares_nl.ts`
+- `CHANGELOG.md`
+
 ## 2026.12.15
 
 ### What Changed
