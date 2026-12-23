@@ -153,10 +153,6 @@ prepare() {
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"
 	# Upstream Dutch python.po missed 27 of 83 Python-module messages (mostly error texts); ship our complete file.
 	cp "$srcdir/python_nl.po" "$srcdir/$_pkgname/lang/python/nl/LC_MESSAGES/python.po"
-
-	# "Go Back" in the install confirmation: French said "Continuer Retour", Spanish "%Regresar" (% instead of &).
-	sed -i 's|<translation>Continuer &amp;Retour</translation>|<translation>\&amp;Retour</translation>|' "$srcdir/$_pkgname/lang/calamares_fr.ts"
-	sed -i 's|<translation>%Regresar</translation>|<translation>\&amp;Regresar</translation>|' "$srcdir/$_pkgname/lang/calamares_es.ts"
 	sed -i -e 's/"Install configuration files" OFF/"Install configuration files" ON/' "$srcdir/$_pkgname/CMakeLists.txt"
 	sed -i -e "s/desired_size = 512 \* 1024 \* 1024  \# 512MiB/desired_size = 512 \* 1024 \* 1024 \* 16  \# 8589MiB/" "$srcdir/$_pkgname/src/modules/fstab/main.py"
 

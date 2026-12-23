@@ -1,0 +1,95 @@
+From 2f470820ff2cc49d2a65d32da1e243be549ab939 Mon Sep 17 00:00:00 2001
+From: kiro <kiro@localhost>
+Date: Wed, 16 Dec 2026 05:31:55 +0100
+Subject: [PATCH] pyboost: show a Python job's own name from the first moment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Every Python job briefly showed the generic English "Running <module>
+operation…" before its translated pretty_name(). Seen on a UEFI test as
+"Running grubcfg operation…" for about 0.3 s.
+
+The job queue reports 0% for each job before calling exec(). At that
+moment PythonJob has no description yet: exec() learns pretty_name()
+(or the run() docstring) only after it has loaded the module script.
+PythonJob::prettyStatusMessage() filled that gap with the generic text,
+and if it had returned an empty string, JobThread::emitProgress() would
+have fallen back to prettyName(), the bare module directory name.
+
+Fix:
+- PythonJob::prettyStatusMessage() returns the description as is, empty
+  until exec() has set it.
+- exec() sets the generic "Running %1 operation…" (same string and
+  context, so existing translations still match) as the description
+  only when the module has neither pretty_name() nor a run() docstring.
+- JobThread::emitProgress() skips its 0% fallback to prettyDescription()
+  / prettyName() for Calamares::PythonJob. The ExecutionViewStep keeps
+  the previous text on an empty message, and the job reports its real
+  name with its own progress(0) right after loading the script. C++ jobs
+  keep the fallback unchanged.
+
+The pybind11 backend (Calamares::Python::Job) has the same pattern but
+is not built here (WITH_PYBIND11=OFF) and is left unchanged.
+---
+ src/libcalamares/JobQueue.cpp          |  7 ++++++-
+ src/libcalamares/pyboost/PythonJob.cpp | 18 ++++++++----------
+ 2 files changed, 14 insertions(+), 11 deletions(-)
+
+diff --git a/src/libcalamares/JobQueue.cpp b/src/libcalamares/JobQueue.cpp
+index 0028992..3ecccdc 100644
+--- a/src/libcalamares/JobQueue.cpp
++++ b/src/libcalamares/JobQueue.cpp
+@@ -503,7 +503,12 @@ private:
+             //
+             // This means that a Job can implement just prettyName() and get
+             // a reasonable "status" message which will update only once.
+-            if ( percentage == 0.0 && message.isEmpty() )
++            //
++            // Python jobs are the exception: they learn their (translated)
++            // pretty_name() only once exec() has loaded the script, and report
++            // it themselves then. Falling back to the module name here would
++            // flash it on screen first.
++            if ( percentage == 0.0 && message.isEmpty() && !jobitem.job->inherits( "Calamares::PythonJob" ) )
+             {
+                 message = jobitem.job->prettyDescription();
+                 if ( message.isEmpty() )
+diff --git a/src/libcalamares/pyboost/PythonJob.cpp b/src/libcalamares/pyboost/PythonJob.cpp
+index 643e89f..94515c1 100644
+--- a/src/libcalamares/pyboost/PythonJob.cpp
++++ b/src/libcalamares/pyboost/PythonJob.cpp
+@@ -235,16 +235,10 @@ PythonJob::prettyName() const
+ QString
+ PythonJob::prettyStatusMessage() const
+ {
+-    // The description is updated when progress is reported, see emitProgress()
+-    const auto s = getDescription();
+-    if ( s.isEmpty() )
+-    {
+-        return tr( "Running %1 operation…", "@status" ).arg( QDir( m_workingPath ).dirName() );
+-    }
+-    else
+-    {
+-        return s;
+-    }
++    // The description is set by exec() once the script is loaded, and updated
++    // when progress is reported, see emitProgress(). Until then it is empty, so
++    // the progress text does not change before the module's own name is known.
++    return getDescription();
+ }
+ 
+ static QString
+@@ -328,6 +322,10 @@ PythonJob::exec()
+             cDebug() << Logger::SubEntry << "Job description from pretty_name" << prettyName() << '='
+                      << possibleDescription;
+         }
++        if ( possibleDescription.isEmpty() )
++        {
++            possibleDescription = tr( "Running %1 operation…", "@status" ).arg( prettyName() );
++        }
+         setDescription( possibleDescription );
+         emit progress( 0 );
+ 
+-- 
+2.56.1
+

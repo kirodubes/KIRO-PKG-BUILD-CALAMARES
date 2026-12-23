@@ -1,0 +1,43 @@
+From 94caeb4807dbd0f4cde3809484c1ddcfbd2f7170 Mon Sep 17 00:00:00 2001
+From: Peter Jung <admin@ptr1337.dev>
+Date: Tue, 24 Nov 2026 13:22:25 +0100
+Subject: [PATCH 1/2] partition: Align new LUKS partitions to 4K (#301)
+
+Signed-off-by: Peter Jung <admin@ptr1337.dev>
+---
+ src/modules/partition/core/KPMHelpers.cpp | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/src/modules/partition/core/KPMHelpers.cpp b/src/modules/partition/core/KPMHelpers.cpp
+index 50fd11d..45ed512 100644
+--- a/src/modules/partition/core/KPMHelpers.cpp
++++ b/src/modules/partition/core/KPMHelpers.cpp
+@@ -96,8 +96,24 @@ createNewEncryptedPartition( PartitionNode* parent,
+ 
+     FileSystem::Type luksType = luksGenerationToFSName( luksFsType );
+ 
++    // kpmcore formats LUKS with --sector-size 4096, and cryptsetup refuses
++    // a device whose size is not a multiple of that. Trim the length to 4K,
++    // and round the start up so the partition stays 4K-aligned.
++    const qint64 logicalSize = device.logicalSize();
++    if ( logicalSize > 0 && logicalSize < 4096 && 4096 % logicalSize == 0 )
++    {
++        const qint64 sectorsPer4K = 4096 / logicalSize;
++        const qint64 alignedFirst = ( firstSector + sectorsPer4K - 1 ) / sectorsPer4K * sectorsPer4K;
++        const qint64 length = lastSector - alignedFirst + 1;
++        if ( length >= sectorsPer4K )
++        {
++            firstSector = alignedFirst;
++            lastSector = firstSector + length / sectorsPer4K * sectorsPer4K - 1;
++        }
++    }
++
+     FS::luks* fs = dynamic_cast< FS::luks* >(
+-        FileSystemFactory::create( luksType, firstSector, lastSector, device.logicalSize() ) );
++        FileSystemFactory::create( luksType, firstSector, lastSector, logicalSize ) );
+     if ( !fs )
+     {
+         cError() << "cannot create LUKS filesystem. Giving up.";
+-- 
+2.56.1
+
