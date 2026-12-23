@@ -7,6 +7,17 @@
 
 ## 2026.12.23
 
+### What Changed (next build, r38-10)
+- **calamares + calamares-next: "Go Back" reads right in French and Spanish.** The question before the install starts showed
+  "Continuer Retour" and "%Regresar"; now "Retour" and "Regresar".
+
+### Technical Details
+- Two `sed` lines in `prepare()` on `lang/calamares_fr.ts` and `lang/calamares_es.ts` (mistakes in the upstream translation).
+  They are in the r38-9 folders; the flows copy the newest folder to r38-10.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-9/PKGBUILD`, `calamares-next-3.4.2.r38.g2050c63-9/PKGBUILD`, `CHANGELOG.md`
+
 ### What Changed
 - **calamares + calamares-next r38-9: the installer no longer crashes on the partition page.** After changing the swap or file system choice the page could
   close the whole installer, seen on a computer without UEFI. A worker thread changed the disk, partition and boot loader lists while the page was
