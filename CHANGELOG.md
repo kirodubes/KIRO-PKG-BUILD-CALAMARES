@@ -19,7 +19,8 @@
   worker and runs the rest through `runInOwnThread()`; the old `Device` is deleted last; `PartitionModel::init()` releases its lock before the
   reset signal; `ChoicePage` keeps a choice made meanwhile and applies the latest one.
 - Tested in the Kiro-NixOS installer (Calamares 3.4.2) in virtual machines: switching choices at random speed, 10 fresh starts each with and
-  without UEFI, 0 crashes; the half repair crashed 10 out of 10. Here it is build-checked on 2050c63.
+  without UEFI, 0 crashes; the half repair crashed 10 out of 10. In Kiro's own installer (ISO v26.12.23, without UEFI): r38-8 crashed in 3 of 3
+  rounds after 4 to 10 choices, r38-9 was good in 10 of 10 (1154 choices).
 
 ### Files Modified
 - `calamares-3.4.2.r38.g2050c63-9/`, `calamares-next-3.4.2.r38.g2050c63-9/`
