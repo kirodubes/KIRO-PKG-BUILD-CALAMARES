@@ -5,6 +5,25 @@
 
 ---
 
+## 2026.12.23
+
+### What Changed
+- **calamares + calamares-next r38-9: the installer no longer crashes on the partition page.** After changing the swap or file system choice the page could
+  close the whole installer, seen on a computer without UEFI. A worker thread changed the disk, partition and boot loader lists while the page was
+  showing them. Now only the disk scan runs there, one choice is handled at a time, and Next waits until it is done.
+  "Replace a partition" and "Revert All Changes" got the same repair.
+  r38-8 from the same morning had only half of this repair and is replaced.
+
+### Technical Details
+- Patch 0015 `partition-models-in-main-thread.patch`, byte-identical to KiroTux 0017 and to Kiro-NixOS. `revertDevice()` keeps the scan in the
+  worker and runs the rest through `runInOwnThread()`; the old `Device` is deleted last; `PartitionModel::init()` releases its lock before the
+  reset signal; `ChoicePage` keeps a choice made meanwhile and applies the latest one.
+- Tested in the Kiro-NixOS installer (Calamares 3.4.2) in virtual machines: switching choices at random speed, 10 fresh starts each with and
+  without UEFI, 0 crashes; the half repair crashed 10 out of 10. Here it is build-checked on 2050c63.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-9/`, `calamares-next-3.4.2.r38.g2050c63-9/`
+
 ## 2026.12.16
 
 ### What Changed
