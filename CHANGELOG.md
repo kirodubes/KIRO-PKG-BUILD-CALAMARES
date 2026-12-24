@@ -8,14 +8,20 @@
 ## 2026.12.24
 
 ### What Changed
+- **calamares + calamares-next r38-12: a new swap partition loses its old labels** (patch 0016). When an older swap partition had started a few KiB
+  further on the disk, its label stayed behind. The computer then no longer started after hibernate: it waited for the swap partition without a limit.
 - **calamares + calamares-next r38-11: rebuilt for boost 1.93.** Arch replaced `libboost_python314.so.1.92.0` with `.so.1.93.0`, so r38-10
   cannot run its Python steps on an ISO built with the new boost. ISOs that are already out keep their own boost and are not affected.
 
 ### Technical Details
+- r38-12: mkswap writes only the first page. After hibernate that header is "swsuspend" while the old one is still "swap"; blkid sees two types and gives no
+  UUID. The patch writes zeros from the second page up to 1 MiB after a plain swap partition is made or formatted. The same patch was tested in the KiroTux
+  installer (VM with old labels on every 4 KiB, install, hibernate, same session back). Not yet run from a Kiro ISO.
 - Rebuild only: `pkgrel` is the one difference with r38-10. Both packages link `libboost_python314.so.1.93.0` and miss no library.
   Not yet run from a new ISO.
 
 ### Files Modified
+- `calamares-3.4.2.r38.g2050c63-12/`, `calamares-next-3.4.2.r38.g2050c63-12/` (new)
 - `calamares-3.4.2.r38.g2050c63-11/`, `calamares-next-3.4.2.r38.g2050c63-11/` (new), `CHANGELOG.md`
 
 ## 2026.12.23

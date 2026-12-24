@@ -1,0 +1,254 @@
+pkgname=calamares-next
+_pkgname=calamares
+# change number in prepare as well
+# Keep in step with the fork's HEAD: when pkgver() returns a different value, makepkg resets pkgrel to 1.
+pkgver=3.4.2.r38.g2050c63
+pkgrel=12
+pkgdesc='Distribution-independent installer framework - latest git version'
+arch=('i686' 'x86_64')
+url="https://codeberg.org/erikdubois/calamares"
+license=('LGPL')
+conflicts=('calamares' 'calamares-git')
+provides=('calamares-next')
+depends=(
+	'boost-libs'
+	'ckbcomp'
+	'cryptsetup'
+	'doxygen'
+	'efibootmgr'
+	'gptfdisk'
+	'gtk-update-icon-cache'
+	'icu'
+	'kconfig'
+	'kcoreaddons'
+	'kcrash'
+	'ki18n'
+	'kparts'
+	'kpmcore'
+	'kservice'
+	'kwidgetsaddons'
+	'libpwquality'
+	'mkinitcpio-openswap'
+	'polkit-qt6'
+	'rsync'
+	'qt6-declarative'
+	'solid'
+	'squashfs-tools'
+	'yaml-cpp'
+)
+makedepends=(
+	'boost'
+	'cmake'
+	'extra-cmake-modules'
+	'git'
+	'fakeroot'
+	'ninja'
+	'python-jsonschema'
+	'python-pyaml'
+	'python-unidecode'
+	'qt6-tools'
+)
+backup=('usr/share/calamares/modules/bootloader.conf'
+        'usr/share/calamares/modules/displaymanager.conf'
+        'usr/share/calamares/modules/initcpio.conf'
+        'usr/share/calamares/modules/unpackfs.conf')
+
+source=("calamares::git+https://codeberg.org/erikdubois/calamares"
+        "cal-kiro.desktop"
+        "kiro-trust-launchers.service"
+        "kiro-trust-desktop-launchers"
+        "calamares_polkit"
+        "0001-keyboard-persist-xkb-state-in-vconsole-conf.patch"
+        "0002-partition-root-systemd-gpt-type.patch"
+        "0003-locale-recompute-lc-on-language-change.patch"
+        "0004-summary-wrap-long-item-lines.patch"
+        "0005-window-keep-grown-window-on-screen.patch"
+        "0006-fs-name-case-btrfs-luks.patch"
+        "0007-kpmcore-26.12-untranslated-fs-names.patch"
+        "0008-bootloadermodel-no-nested-reset.patch"
+        "0009-viewmanager-retranslate-sidebar-step-names.patch"
+        "0010-services-systemd-skip-absent-optional-units.patch"
+        "0011-partition-align-new-luks-partitions-to-4k.patch"
+        "0012-partition-space-between-efi-warning-sentences.patch"
+        "0013-pyboost-keep-python-results-alive-for-extract.patch"
+        "0014-pyboost-show-python-job-name-from-the-start.patch"
+        "0015-partition-models-in-main-thread.patch"
+        "0016-partition-erase-old-signatures-on-new-swap.patch"
+        "calamares_nl.ts"
+        "python_nl.po")
+sha256sums=('SKIP'
+            '440421000b96f1838f7a14b0cd65961099c8a93285234d734c85046af76e1449'
+            '4a5b19d5e274e11f6e3d1d17fcab87a5099322e1b4787791f8da0b730eff9fe2'
+            '21fb4eea2177335a6002014ae101a13cf15cf309710589ac72c32dd5634a59e2'
+            '5292e68f0acb433d3a025f9f5b15463eca1620b1f7c13cbfd3f211ed3ad72106'
+            '1d726f4d8ac747be016ea462684ccba13c988c7fcefc6d9c4ca244c6138804c4'
+            '144846bb5818fe79fab1d0db20fcb91e01528b16364396b3f79a7c51e4851bbf'
+            '25133b74075cabfd61bc1f22a26a9c74865eb89d84297ab8e53975f995105911'
+            '6e3793264cff3fc744beaec3b31161e69330134a03b81993b074a20c42f5dafa'
+            '152bdf569eb0ff4632ac7b6ec8041f470e384b78fc5d5f27c9afc6b97d40dcc0'
+            '90a443dc31489e678ffcf6be185c7b6146f747ed56686e657f878a6f92dc6111'
+            'd2bdf410a858fa32c47b864bd2fee5ef5224b89545cd343ffe72b0c3da0b5c16'
+            'a6ea02dd19f073583f39997fde18febd3f4102cf2fcaedeb139695a270a01552'
+            '93d64528fc5bd55f711faa32ccdc618d664e66822560128a7a8292d7390560f1'
+            '4b15fe1c298e507a0481e55410c30362c65dafd7716297592a7824a1454beedc'
+            '6637b23f9524f58a90fb64230b79a544738aef0f26d61f9708a9dc0bd4af7886'
+            '8b5339b9dd7c325d6f21d2b11f6ce3943adfc3fccf1ec1dce333d886f22e8e3f'
+            '6c6376a0eb9569770fbac61d445a84148cc4e9ee2562b0c889a81a10b21960ad'
+            'f4f5303a82b14a3782caa0e7e37dce0de39899e52eb026b90757906fa9187aac'
+            'cfbec9c3157f196dab271721fe605bde39bf2ec1a8587d97716b3d44bcdd9aa3'
+            'ce044acecc91c5819d2746f1802ead107b191a128bfb280ce2cb272ecddf6df4'
+            '3648e0b91c2573fe92e0fc91cf3c31c323ec1761e154685a7efa2ceb050ee526'
+            '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2')
+
+prepare() {
+	#cp -rv ../modules/* "$srcdir/$_pkgname/src/modules/"
+
+	# systemd >= 256 reads the XKB layout from /etc/vconsole.conf, not from
+	# /etc/X11/xorg.conf.d/00-keyboard.conf. Without this, localectl on the
+	# installed system reports "X11 Layout: (unset)".
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0001-keyboard-persist-xkb-state-in-vconsole-conf.patch"
+
+	# UEFI root gets SD_GPT_ROOT_X86_64, so gpt-auto finds it even with a broken fstab or boot entry.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0002-partition-root-systemd-gpt-type.patch"
+
+	# A language picked after GeoIP kept en_US for every LC_*; recompute them from the new language.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0003-locale-recompute-lc-on-language-change.patch"
+
+	# The Summary page did not wrap long lines (a long value ran off the page).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0004-summary-wrap-long-item-lines.patch"
+
+	# A long Summary page grew the window below the screen edge, hiding Back / Install; keep it on screen.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0005-window-keep-grown-window-on-screen.patch"
+
+	# An encrypted btrfs root is fs "Btrfs" in GlobalStorage: fstab and initcpiocfg compared exactly and lost subvol=@.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0006-fs-name-case-btrfs-luks.patch"
+
+	# kpmcore 26.12 stores translated fs names ("Linux swap", "XFS"): swap lost from fstab/resume (upstream PR #2560).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0007-kpmcore-26.12-untranslated-fs-names.patch"
+
+	# BootLoaderModel nested a model reset (clear() inside begin/endResetModel): the partition page crashed on a swap change.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0008-bootloadermodel-no-nested-reset.patch"
+
+	# Step names in the sidebar are refreshed after a language change on the Welcome page (deferred one event-loop pass,
+	# so Summary has retranslated its own title first). KiroTux r38-8; written for its QML step bar.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0009-viewmanager-retranslate-sidebar-step-names.patch"
+
+	# services-systemd warned "Cannot enable" for an optional unit whose package is not on the ISO; skip it instead.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0010-services-systemd-skip-absent-optional-units.patch"
+
+	# kpmcore 26.12 formats LUKS2 with --sector-size 4096: a new LUKS partition not 4K-aligned failed (CachyOS 2462d7a).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0011-partition-align-new-luks-partitions-to-4k.patch"
+
+	# The "EFI system partition recommendation" warning glued its three sentences together without spaces.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0012-partition-space-between-efi-warning-sentences.patch"
+
+	# Progress texts like "Removing 5 packages." showed as "Removing 5 pckages.": bp::extract read a freed Python str.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0013-pyboost-keep-python-results-alive-for-extract.patch"
+
+	# Each Python step flashed the English "Running <module> operation…" before its own translated name.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0014-pyboost-show-python-job-name-from-the-start.patch"
+
+	# The boot loader menu on the partition page (BIOS) was changed from a worker thread: Kiro-NixOS crashed there.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0015-partition-models-in-main-thread.patch"
+
+	# mkswap leaves an older swap header further on: after hibernate blkid sees two types, no UUID, and the boot hangs.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0016-partition-erase-old-signatures-on-new-swap.patch"
+
+	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
+	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"
+	# Upstream Dutch python.po missed 27 of 83 Python-module messages (mostly error texts); ship our complete file.
+	cp "$srcdir/python_nl.po" "$srcdir/$_pkgname/lang/python/nl/LC_MESSAGES/python.po"
+
+	# "Go Back" in the install confirmation: French said "Continuer Retour", Spanish "%Regresar" (% instead of &).
+	sed -i 's|<translation>Continuer &amp;Retour</translation>|<translation>\&amp;Retour</translation>|' "$srcdir/$_pkgname/lang/calamares_fr.ts"
+	sed -i 's|<translation>%Regresar</translation>|<translation>\&amp;Regresar</translation>|' "$srcdir/$_pkgname/lang/calamares_es.ts"
+
+	sed -i -e 's/"Install configuration files" OFF/"Install configuration files" ON/' "$srcdir/$_pkgname/CMakeLists.txt"
+	sed -i -e "s/desired_size = 512 \* 1024 \* 1024  \# 512MiB/desired_size = 512 \* 1024 \* 1024 \* 16  \# 8589MiB/" "$srcdir/$_pkgname/src/modules/fstab/main.py"
+
+	# Upstream's "incomplete" languages (ja-Hira, es_PR, fr_CA, …) are 0–5% translated except ie (51%):
+	# picking one gives an English installer, so keep them out of the language menu.
+	sed -i -e '/^set( _tx_incomplete /,/)/c\set( _tx_incomplete )' "$srcdir/$_pkgname/CMakeLists.txt"
+}
+
+pkgver() {
+	cd "$srcdir/$_pkgname"
+	git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+# Modules Kiro does not use. An array, so they are joined with plain spaces: upstream splits SKIP_MODULES
+# on spaces only, and the old tab-indented string skipped nothing but bootloader.
+_skip_modules=(
+	bootloader
+	contextualprocess
+	displaymanager
+	dracut
+	dracutlukscfg
+	dummycpp
+	dummyprocess
+	dummypython
+	finishedq
+	fsresizer
+	hostinfo
+	initramfs
+	initramfscfg
+	interactiveterminal
+	keyboardq
+	license
+	localeq
+	mkinitfs
+	netinstall
+	notesqml
+	oemid
+	openrcdmcryptcfg
+	packagechooser
+	packagechooserq
+	packages
+	plasmalnf
+	plymouthcfg
+	rawfs
+	services-openrc
+	shellprocess
+	summaryq
+	tracking
+	unpackfsc
+	usersq
+	welcomeq
+	zfs
+	zfshostid
+)
+
+build() {
+	cd "$srcdir/$_pkgname"
+
+	cmake -S . -B build \
+		-G Ninja \
+		-DCMAKE_BUILD_RPATH_USE_ORIGIN=ON \
+		-DCMAKE_SKIP_RPATH=ON \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DWITH_APPSTREAM=OFF \
+		-DWITH_PYBIND11=OFF \
+		-DWITH_QT6=ON \
+		-DSKIP_MODULES="${_skip_modules[*]}"
+
+	cmake --build build
+}
+
+package() {
+	cd "$srcdir/$_pkgname/build"
+	DESTDIR="$pkgdir" cmake --install .
+
+	install -Dm644 "$srcdir/cal-kiro.desktop" "$pkgdir/usr/share/applications/cal-kiro.desktop"
+	install -Dm755 "$srcdir/cal-kiro.desktop" "$pkgdir/home/liveuser/Desktop/cal-kiro.desktop"
+	install -Dm644 "$srcdir/kiro-trust-launchers.service" "$pkgdir/home/liveuser/.config/systemd/user/kiro-trust-launchers.service"
+	# Enable the user service by shipping its WantedBy symlink — build time can't run `systemctl --user enable`
+	install -d "$pkgdir/home/liveuser/.config/systemd/user/default.target.wants"
+	ln -sf ../kiro-trust-launchers.service "$pkgdir/home/liveuser/.config/systemd/user/default.target.wants/kiro-trust-launchers.service"
+	chmod +x "$pkgdir/home/liveuser/Desktop/cal-kiro.desktop"
+
+	install -Dm755 "$srcdir/kiro-trust-desktop-launchers" "$pkgdir/usr/local/bin/kiro-trust-desktop-launchers"
+	install -Dm755 "$srcdir/calamares_polkit" "$pkgdir/usr/bin/calamares_polkit"
+	rm "$pkgdir/usr/share/applications/calamares.desktop"
+}
