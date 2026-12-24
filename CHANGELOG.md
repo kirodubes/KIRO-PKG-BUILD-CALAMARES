@@ -5,6 +5,19 @@
 
 ---
 
+## 2026.12.24
+
+### What Changed
+- **calamares + calamares-next r38-11: rebuilt for boost 1.93.** Arch replaced `libboost_python314.so.1.92.0` with `.so.1.93.0`, so r38-10
+  cannot run its Python steps on an ISO built with the new boost. ISOs that are already out keep their own boost and are not affected.
+
+### Technical Details
+- Rebuild only: `pkgrel` is the one difference with r38-10. Both packages link `libboost_python314.so.1.93.0` and miss no library.
+  Not yet run from a new ISO.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-11/`, `calamares-next-3.4.2.r38.g2050c63-11/` (new), `CHANGELOG.md`
+
 ## 2026.12.23
 
 ### What Changed (r38-10)
