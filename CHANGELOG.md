@@ -10,7 +10,8 @@
 ### What Changed
 - **calamares + calamares-next r38-13: the installer is complete in 12 more languages.** 20 newer texts ("Toggle log", ...) stayed English, and some
   translations showed a wrong number or a broken line (Spanish "partición de 2000MiB2", Brazilian "timezone para 1"). Same repair as the KiroTux installer.
-- **Same build: no more "fsck.xfs: execute failed" line at every start on xfs** (patch 0017, our own fix, merged upstream as #2565), and **a rare crash while
+- **Same build: no boot-time file system check for xfs in the installed `fstab`** (patch 0017, our own fix, merged upstream as #2565). The line
+  "fsck.xfs: execute failed" still shows once per start: it comes from the initramfs, not from `fstab` (Yoga, 2026-12-26). And **a rare crash while
   the system is copied to the disk is repaired** (patch 0018, upstream #2573, not merged yet).
 
 ### Files Modified
