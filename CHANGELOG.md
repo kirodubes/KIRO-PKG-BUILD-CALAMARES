@@ -8,6 +8,7 @@
 ## 2026.12.26
 
 ### What Changed
+- **kiro-calamares-config(-next) ships `home/`:** the Discover icon on the live desktop.
 - **calamares + calamares-next r38-13: the installer is complete in 12 more languages.** 20 newer texts ("Toggle log", ...) stayed English, and some
   translations showed a wrong number or a broken line (Spanish "partición de 2000MiB2", Brazilian "timezone para 1"). Same repair as the KiroTux installer.
 - **Same build: no boot-time file system check for xfs in the installed `fstab`** (patch 0017, our own fix, merged upstream as #2565). The line
@@ -15,6 +16,7 @@
   the system is copied to the disk is repaired** (patch 0018, upstream #2573, not merged yet).
 
 ### Files Modified
+- `kiro-calamares-config/PKGBUILD`, `kiro-calamares-config-next/PKGBUILD`
 - `calamares-3.4.2.r38.g2050c63-13/`, `calamares-next-3.4.2.r38.g2050c63-13/` (new, with `lang-fixes.py` and `lang-fixes.json`)
 
 ## 2026.12.24

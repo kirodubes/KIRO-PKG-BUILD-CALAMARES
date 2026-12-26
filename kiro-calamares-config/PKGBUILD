@@ -22,4 +22,6 @@ package() {
 	cp -r "${srcdir}/${_pkgname}/${_destname1}"* "${pkgdir}"
 	mkdir -p "${pkgdir}${_destname2}"
 	cp -r "${srcdir}/${_pkgname}/${_destname2}"* "${pkgdir}"
+	# The Discover icon on the live desktop
+	cp -r "${srcdir}/${_pkgname}/home" "${pkgdir}/"
 }
