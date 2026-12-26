@@ -1,0 +1,410 @@
+{
+ "missing": [
+  {
+   "context": "Calamares::ExecutionViewStep",
+   "source": "Toggle log",
+   "es": "Mostrar/ocultar registro",
+   "de": "Protokoll anzeigen/ausblenden",
+   "fr": "Afficher/masquer le journal",
+   "it_IT": "Mostra/nascondi log",
+   "pt_BR": "Mostrar/ocultar log",
+   "pl": "Pokaż/ukryj dziennik",
+   "ru": "Показать/скрыть журнал",
+   "tr_TR": "Günlüğü göster/gizle",
+   "hu": "Napló megjelenítése/elrejtése",
+   "ro": "Arată/ascunde jurnalul",
+   "ja": "ログの表示/非表示",
+   "zh_CN": "显示/隐藏日志"
+  },
+  {
+   "context": "CheckerContainer",
+   "source": "Gathering system information…",
+   "es": "Recopilando información del sistema…",
+   "de": "Systeminformationen werden erfasst…",
+   "fr": "Collecte des informations système…",
+   "it_IT": "Raccolta delle informazioni di sistema…",
+   "pt_BR": "Coletando informações do sistema…",
+   "pl": "Zbieranie informacji o systemie…",
+   "ru": "Сбор сведений о системе…",
+   "tr_TR": "Sistem bilgileri toplanıyor…",
+   "hu": "Rendszerinformációk gyűjtése…",
+   "ro": "Se colectează informațiile despre sistem…",
+   "ja": "システム情報を収集中…",
+   "zh_CN": "正在收集系统信息…"
+  },
+  {
+   "context": "CreatePartitionDialog",
+   "source": "No filesystems are allowed for this selection.",
+   "es": "No se permite ningún sistema de archivos para esta selección.",
+   "de": "Für diese Auswahl sind keine Dateisysteme zulässig.",
+   "fr": "Aucun système de fichiers n'est autorisé pour cette sélection.",
+   "it_IT": "Nessun file system è consentito per questa selezione.",
+   "pt_BR": "Nenhum sistema de arquivos é permitido para esta seleção.",
+   "pl": "Dla tego wyboru nie są dozwolone żadne systemy plików.",
+   "ru": "Для этого выбора не разрешены файловые системы.",
+   "tr_TR": "Bu seçim için hiçbir dosya sistemine izin verilmiyor.",
+   "hu": "Ehhez a választáshoz egyetlen fájlrendszer sem engedélyezett.",
+   "ro": "Nu sunt permise sisteme de fișiere pentru această selecție.",
+   "ja": "この選択では使用できるファイルシステムがありません。",
+   "zh_CN": "此选择不允许使用任何文件系统。"
+  },
+  {
+   "context": "CreatePartitionDialog",
+   "source": "Choose one of the allowed filesystems (%1).",
+   "es": "Elige uno de los sistemas de archivos permitidos (%1).",
+   "de": "Wählen Sie eines der zulässigen Dateisysteme (%1).",
+   "fr": "Choisissez l'un des systèmes de fichiers autorisés (%1).",
+   "it_IT": "Scegli uno dei file system consentiti (%1).",
+   "pt_BR": "Escolha um dos sistemas de arquivos permitidos (%1).",
+   "pl": "Wybierz jeden z dozwolonych systemów plików (%1).",
+   "ru": "Выберите одну из разрешённых файловых систем (%1).",
+   "tr_TR": "İzin verilen dosya sistemlerinden birini seçin (%1).",
+   "hu": "Válasszon az engedélyezett fájlrendszerek közül (%1).",
+   "ro": "Alegeți unul dintre sistemele de fișiere permise (%1).",
+   "ja": "許可されたファイルシステム (%1) のいずれかを選択してください。",
+   "zh_CN": "请选择一种允许的文件系统（%1）。"
+  },
+  {
+   "context": "CreatePartitionDialog",
+   "source": "%1 only allows these filesystems (%2).",
+   "es": "%1 solo permite estos sistemas de archivos (%2).",
+   "de": "%1 erlaubt nur folgende Dateisysteme (%2).",
+   "fr": "%1 n'autorise que les systèmes de fichiers suivants (%2).",
+   "it_IT": "Per %1 sono consentiti solo i seguenti file system: %2.",
+   "pt_BR": "%1 permite apenas estes sistemas de arquivos (%2).",
+   "pl": "%1 dopuszcza tylko następujące systemy plików (%2).",
+   "ru": "Для %1 разрешены только следующие файловые системы (%2).",
+   "tr_TR": "%1 yalnızca şu dosya sistemlerine izin verir (%2).",
+   "hu": "A(z) %1 csak ezeket a fájlrendszereket engedélyezi: %2.",
+   "ro": "%1 permite doar aceste sisteme de fișiere (%2).",
+   "ja": "%1 ではこれらのファイルシステム (%2) のみ使用できます。",
+   "zh_CN": "%1 仅允许使用以下文件系统（%2）。"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "Invalid erofs configuration",
+   "es": "Configuración erofs inválida",
+   "de": "Ungültige erofs-Konfiguration",
+   "fr": "Configuration erofs invalide",
+   "it_IT": "Configurazione erofs non valida",
+   "pt_BR": "Configuração inválida de erofs",
+   "pl": "Nieprawidłowa konfiguracja erofs",
+   "ru": "Некорректная конфигурация erofs",
+   "tr_TR": "Geçersiz erofs yapılandırması",
+   "hu": "Érvénytelen erofs-beállítás",
+   "ro": "Configurație erofs nevalidă",
+   "ja": "無効な erofs 設定",
+   "zh_CN": "无效的 erofs 配置"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "The source archive <i>%1</i> does not exist.",
+   "es": "El archivo comprimido de origen <i>%1</i> no existe.",
+   "de": "Das Quellarchiv <i>%1</i> ist nicht vorhanden.",
+   "fr": "L'archive source <i>%1</i> n'existe pas.",
+   "it_IT": "L'archivio sorgente <i>%1</i> non esiste.",
+   "pt_BR": "O arquivo de origem <i>%1</i> não existe.",
+   "pl": "Archiwum źródłowe <i>%1</i> nie istnieje.",
+   "ru": "Архив источника <i>%1</i> не существует.",
+   "tr_TR": "Kaynak arşivi <i>%1</i> mevcut değil.",
+   "hu": "A(z) <i>%1</i> forrásarchívum nem létezik.",
+   "ro": "Arhiva sursă <i>%1</i> nu există.",
+   "ja": "ソースアーカイブ <i>%1</i> が存在しません。",
+   "zh_CN": "源归档文件 <i>%1</i> 不存在。"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "Missing tools",
+   "es": "Faltan herramientas",
+   "de": "Fehlende Tools",
+   "fr": "Outils manquants",
+   "it_IT": "Strumenti mancanti",
+   "pt_BR": "Ferramentas ausentes",
+   "pl": "Brak narzędzi",
+   "ru": "Отсутствующие инструменты",
+   "tr_TR": "Eksik araçlar",
+   "hu": "Hiányzó eszközök",
+   "ro": "Instrumente lipsă",
+   "ja": "不足しているツール",
+   "zh_CN": "缺少工具"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "The <i>%1</i> tool is not installed on the system.",
+   "es": "La herramienta <i>%1</i> no está instalada en el sistema.",
+   "de": "Das Tool <i>%1</i> ist auf dem System nicht installiert.",
+   "fr": "L'outil <i>%1</i> n'est pas installé sur le système.",
+   "it_IT": "Lo strumento <i>%1</i> non è installato nel sistema.",
+   "pt_BR": "A ferramenta <i>%1</i> não está instalada no sistema.",
+   "pl": "Narzędzie <i>%1</i> nie jest zainstalowane w systemie.",
+   "ru": "Инструмент <i>%1</i> не установлен в системе.",
+   "tr_TR": "<i>%1</i> aracı sistemde yüklü değil.",
+   "hu": "A(z) <i>%1</i> eszköz nincs telepítve a rendszerre.",
+   "ro": "Instrumentul <i>%1</i> nu este instalat pe sistem.",
+   "ja": "<i>%1</i> ツールがシステムにインストールされていません。",
+   "zh_CN": "系统中未安装 <i>%1</i> 工具。"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "No destination could be found for <i>%1</i>.",
+   "es": "No se ha encontrado ningún destino para <i>%1</i>.",
+   "de": "Für <i>%1</i> konnte kein Ziel gefunden werden.",
+   "fr": "Aucune destination n'a été trouvée pour <i>%1</i>.",
+   "it_IT": "Impossibile trovare una destinazione per <i>%1</i>.",
+   "pt_BR": "Não foi possível encontrar um destino para <i>%1</i>.",
+   "pl": "Nie znaleziono miejsca docelowego dla <i>%1</i>.",
+   "ru": "Не удалось найти место назначения для <i>%1</i>.",
+   "tr_TR": "<i>%1</i> için hedef bulunamadı.",
+   "hu": "Nem található cél a(z) <i>%1</i> számára.",
+   "ro": "Nu a putut fi găsită nicio destinație pentru <i>%1</i>.",
+   "ja": "<i>%1</i> の保存先が見つかりませんでした。",
+   "zh_CN": "找不到 <i>%1</i> 的目标位置。"
+  },
+  {
+   "context": "ErofsRunner",
+   "source": "Erofs path %1",
+   "es": "Ruta de erofs %1",
+   "de": "erofs-Pfad %1",
+   "fr": "Chemin erofs %1",
+   "it_IT": "Percorso erofs %1",
+   "pt_BR": "Caminho de erofs %1",
+   "pl": "Ścieżka erofs %1",
+   "ru": "Путь erofs %1",
+   "tr_TR": "erofs yolu %1",
+   "hu": "erofs útvonal %1",
+   "ro": "Calea erofs %1",
+   "ja": "erofs パス %1",
+   "zh_CN": "Erofs 路径 %1"
+  },
+  {
+   "context": "LoginManagerInterface",
+   "source": "Calamares",
+   "es": "Calamares",
+   "de": "Calamares",
+   "fr": "Calamares",
+   "it_IT": "Calamares",
+   "pt_BR": "Calamares",
+   "pl": "Calamares",
+   "ru": "Calamares",
+   "tr_TR": "Calamares",
+   "hu": "Calamares",
+   "ro": "Calamares",
+   "ja": "Calamares",
+   "zh_CN": "Calamares"
+  },
+  {
+   "context": "LoginManagerInterface",
+   "source": "Installation in progress",
+   "es": "Instalación en curso",
+   "de": "Installation läuft",
+   "fr": "Installation en cours",
+   "it_IT": "Installazione in corso",
+   "pt_BR": "Instalação em andamento",
+   "pl": "Instalacja w toku",
+   "ru": "Установка выполняется",
+   "tr_TR": "Kurulum devam ediyor",
+   "hu": "Telepítés folyamatban",
+   "ro": "Instalare în curs",
+   "ja": "インストール中",
+   "zh_CN": "正在安装"
+  },
+  {
+   "context": "PartitionLabelsView",
+   "source": "BIOS boot",
+   "es": "Arranque BIOS",
+   "de": "BIOS-Boot",
+   "fr": "Démarrage BIOS",
+   "it_IT": "Avvio BIOS",
+   "pt_BR": "Inicialização BIOS",
+   "pl": "Rozruch BIOS",
+   "ru": "Загрузочный раздел BIOS",
+   "tr_TR": "BIOS önyükleme",
+   "hu": "BIOS rendszerindító",
+   "ro": "Pornire BIOS",
+   "ja": "BIOS ブート",
+   "zh_CN": "BIOS 引导"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "Filesystem conflicts found",
+   "es": "Conflictos de sistemas de archivos",
+   "de": "Dateisystemkonflikte gefunden",
+   "fr": "Conflits de systèmes de fichiers détectés",
+   "it_IT": "Conflitti del file system",
+   "pt_BR": "Conflitos no sistema de arquivos encontrados",
+   "pl": "Wykryto konflikty systemów plików",
+   "ru": "Найдены конфликты файловых систем",
+   "tr_TR": "Dosya sistemi çakışmaları bulundu",
+   "hu": "Fájlrendszer-ütközések találhatók",
+   "ro": "Conflicte de sisteme de fișiere găsite",
+   "ja": "ファイルシステムの競合が見つかりました",
+   "zh_CN": "发现文件系统冲突"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "The chosen manual partitioning layout does not comply with the filesystem restrictions set by the distro. The following issues were found:",
+   "es": "La distribución de particiones manual elegida no cumple las restricciones del sistema de archivos establecidas por la distribución. Se han encontrado los siguientes problemas:",
+   "de": "Das gewählte manuelle Partitionslayout entspricht nicht den von der Distribution festgelegten Dateisystembeschränkungen. Folgende Probleme wurden gefunden:",
+   "fr": "Le partitionnement manuel choisi ne respecte pas les restrictions de système de fichiers définies par la distribution. Les problèmes suivants ont été détectés :",
+   "it_IT": "Il layout di partizionamento manuale scelto non rispetta le restrizioni sui file system definite dalla distribuzione. Sono stati rilevati i seguenti problemi:",
+   "pt_BR": "O layout de particionamento manual escolhido não está em conformidade com as restrições de sistema de arquivos definidas pela distribuição. Os seguintes problemas foram encontrados:",
+   "pl": "Wybrany układ partycji ręcznych nie spełnia ograniczeń dotyczących systemów plików określonych przez dystrybucję. Wykryto następujące problemy:",
+   "ru": "Выбранная схема ручной разметки не соответствует ограничениям на файловые системы, заданным дистрибутивом. Обнаружены следующие проблемы:",
+   "tr_TR": "Seçilen elle bölümlendirme düzeni, dağıtım tarafından belirlenen dosya sistemi kısıtlamalarına uymuyor. Aşağıdaki sorunlar bulundu:",
+   "hu": "A kézi partícionálás választott elrendezése nem felel meg a disztribúció által meghatározott fájlrendszer-korlátozásoknak. A következő problémák merültek fel:",
+   "ro": "Configurația aleasă pentru partiționarea manuală nu respectă restricțiile privind sistemele de fișiere stabilite de distribuție. Au fost găsite următoarele probleme:",
+   "ja": "選択した手動パーティション設定は、ディストリビューションで設定されたファイルシステムの制限に準拠していません。次の問題が見つかりました：",
+   "zh_CN": "所选的手动分区布局不符合此发行版设置的文件系统限制。发现以下问题："
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "The %1 directory uses filesystem %2, but this distro only allows the following filesystems: %3.",
+   "es": "El directorio %1 usa el sistema de archivos %2, pero esta distribución solo permite los siguientes sistemas de archivos: %3.",
+   "de": "Das Verzeichnis %1 verwendet das Dateisystem %2, aber diese Distribution lässt nur folgende Dateisysteme zu: %3.",
+   "fr": "Le répertoire %1 utilise le système de fichiers %2, mais cette distribution n'autorise que les systèmes de fichiers suivants : %3.",
+   "it_IT": "La directory %1 usa il file system %2, ma questa distribuzione consente solo i seguenti file system: %3.",
+   "pt_BR": "O diretório %1 usa o sistema de arquivos %2, mas esta distribuição permite apenas os seguintes sistemas de arquivos: %3.",
+   "pl": "Katalog %1 używa systemu plików %2, ale ta dystrybucja dopuszcza tylko następujące systemy plików: %3.",
+   "ru": "Каталог %1 использует файловую систему %2, но в этом дистрибутиве разрешены только следующие файловые системы: %3.",
+   "tr_TR": "%1 dizini %2 dosya sistemini kullanıyor, ancak bu dağıtım yalnızca şu dosya sistemlerine izin veriyor: %3.",
+   "hu": "A(z) %1 könyvtár fájlrendszere %2, de ez a disztribúció csak a következő fájlrendszereket engedélyezi: %3.",
+   "ro": "Directorul %1 folosește sistemul de fișiere %2, dar această distribuție permite doar următoarele sisteme de fișiere: %3.",
+   "ja": "%1 ディレクトリはファイルシステム %2 を使用していますが、このディストリビューションでは次のファイルシステムのみ使用できます：%3。",
+   "zh_CN": "%1 目录使用文件系统 %2，但此发行版仅允许使用以下文件系统：%3。"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "The %1 directory uses filesystem %2, but the %3 directory must use one of the following filesystems: %4.",
+   "es": "El directorio %1 usa el sistema de archivos %2, pero el directorio %3 debe usar uno de los siguientes sistemas de archivos: %4.",
+   "de": "Das Verzeichnis %1 verwendet das Dateisystem %2, aber das Verzeichnis %3 muss eines der folgenden Dateisysteme verwenden: %4.",
+   "fr": "Le répertoire %1 utilise le système de fichiers %2, mais le répertoire %3 doit utiliser l'un des systèmes de fichiers suivants : %4.",
+   "it_IT": "La directory %1 usa il file system %2, ma la directory %3 deve usare uno dei seguenti file system: %4.",
+   "pt_BR": "O diretório %1 usa o sistema de arquivos %2, mas o diretório %3 deve usar um dos seguintes sistemas de arquivos: %4.",
+   "pl": "Katalog %1 używa systemu plików %2, ale katalog %3 musi używać jednego z następujących systemów plików: %4.",
+   "ru": "Каталог %1 использует файловую систему %2, но для каталога %3 требуется одна из следующих файловых систем: %4.",
+   "tr_TR": "%1 dizini %2 dosya sistemini kullanıyor, ancak %3 dizini aşağıdaki dosya sistemlerinden birini kullanmalı: %4.",
+   "hu": "A(z) %1 könyvtár fájlrendszere %2, de a(z) %3 könyvtárnak a következő fájlrendszerek egyikét kell használnia: %4.",
+   "ro": "Directorul %1 folosește sistemul de fișiere %2, dar directorul %3 trebuie să folosească unul dintre următoarele sisteme de fișiere: %4.",
+   "ja": "%1 ディレクトリはファイルシステム %2 を使用していますが、%3 ディレクトリでは次のファイルシステムのいずれかを使用する必要があります：%4。",
+   "zh_CN": "%1 目录使用文件系统 %2，但 %3 目录必须使用以下文件系统之一：%4。"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "You can continue without setting up filesystems properly, but your system may fail to start.",
+   "es": "Puedes continuar sin configurar correctamente los sistemas de archivos, pero es posible que el sistema no arranque.",
+   "de": "Sie können fortfahren, ohne die Dateisysteme korrekt einzurichten, aber Ihr System kann möglicherweise nicht starten.",
+   "fr": "Vous pouvez continuer sans configurer correctement les systèmes de fichiers, mais votre système risque de ne pas démarrer.",
+   "it_IT": "È possibile continuare senza configurare correttamente i file system, ma il sistema potrebbe non avviarsi.",
+   "pt_BR": "Você pode continuar sem configurar corretamente os sistemas de arquivos, mas talvez o sistema não consiga iniciar.",
+   "pl": "Możesz kontynuować bez prawidłowego skonfigurowania systemów plików, ale system może się nie uruchomić.",
+   "ru": "Вы можете продолжить без правильной настройки файловых систем, но система может не запуститься.",
+   "tr_TR": "Dosya sistemlerini düzgün yapılandırmadan devam edebilirsiniz, ancak sisteminiz başlatılamayabilir.",
+   "hu": "Folytathatja a fájlrendszerek megfelelő beállítása nélkül, de előfordulhat, hogy a rendszer nem indul el.",
+   "ro": "Puteți continua fără să configurați corect sistemele de fișiere, dar este posibil ca sistemul să nu pornească.",
+   "ja": "ファイルシステムを適切に設定せずに続行できますが、システムが起動しなくなる可能性があります。",
+   "zh_CN": "您可以继续而不正确设置文件系统，但系统可能无法启动。"
+  },
+  {
+   "context": "ResultsListWidget",
+   "source": "Checking requirements again in a few seconds…",
+   "es": "La comprobación de requisitos se repetirá dentro de unos segundos…",
+   "de": "Die Anforderungen werden in einigen Sekunden erneut überprüft…",
+   "fr": "Nouvelle vérification des prérequis dans quelques secondes…",
+   "it_IT": "Nuovo controllo dei requisiti tra pochi secondi…",
+   "pt_BR": "Verificando os requisitos novamente em alguns segundos…",
+   "pl": "Ponowne sprawdzanie wymagań za kilka sekund…",
+   "ru": "Повторная проверка требований через несколько секунд…",
+   "tr_TR": "Gereksinimler birkaç saniye içinde yeniden denetleniyor…",
+   "hu": "A követelmények ellenőrzése néhány másodperc múlva újraindul…",
+   "ro": "Verificarea cerințelor va fi reluată în câteva secunde…",
+   "ja": "数秒後に要件を再確認します…",
+   "zh_CN": "几秒后重新检查需求…"
+  }
+ ],
+ "replace": {
+  "es": [
+   [
+    "particion de %1MiB<strong>2</strong>",
+    "partición de %1MiB <strong>%2</strong>"
+   ],
+   [
+    "<strong>entorno de arranque<strong>",
+    "<strong>entorno de arranque</strong>"
+   ],
+   [
+    "Disco <strong>%1<strong>",
+    "Disco <strong>%1</strong>"
+   ],
+   [
+    "particiciones",
+    "particiones"
+   ]
+  ],
+  "fr": [
+   [
+    "partition de <strong>1 Mio</strong> sur",
+    "partition de <strong>%1 Mio</strong> sur"
+   ],
+   [
+    "annuler ces changements.<strong>",
+    "annuler ces changements.</strong>"
+   ]
+  ],
+  "it_IT": [
+   [
+    "<bt>I sistemi",
+    "<br>I sistemi"
+   ],
+   [
+    "<h1>Tutto fatto.</ h1>",
+    "<h1>Tutto fatto.</h1>"
+   ]
+  ],
+  "pl": [
+   [
+    "konfigurowania %<br/>",
+    "konfigurowania %1.<br/>"
+   ],
+   [
+    "<h1>Witamy w instalatorze %1<",
+    "<h1>Witamy w instalatorze %1</h1><"
+   ]
+  ],
+  "pt_BR": [
+   [
+    "modelo teclado foi configurado para 1",
+    "Modelo do teclado definido como %1."
+   ],
+   [
+    "Configure timezone para 1",
+    "Fuso horário definido como %1."
+   ]
+  ],
+  "ro": [
+   [
+    "numele legăturii: 2",
+    "numele legăturii: %2"
+   ],
+   [
+    "Nu veți putea anula aceste schimbări .<strong>",
+    "<strong>Nu veți putea anula aceste schimbări.</strong>"
+   ]
+  ],
+  "tr_TR": [
+   [
+    "aygıtındaki bir bölüm tablosunu algılayamaz</strong>",
+    "aygıtındaki <strong>bir bölüm tablosunu algılayamaz</strong>"
+   ]
+  ],
+  "zh_CN": [
+   [
+    "％1",
+    "%1"
+   ],
+   [
+    "％2",
+    "%2"
+   ]
+  ]
+ }
+}

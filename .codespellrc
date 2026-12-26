@@ -1,3 +1,5 @@
 [codespell]
 # Correct translations in cal-kiro.desktop (az/tr "Sistem", id "Instal", pt "Instale", ie "Installator")
 ignore-words-list = sistem,instal,instale,installator
+# Installer texts in 12 languages: every "typo" there is a foreign word
+skip = */lang-fixes.json

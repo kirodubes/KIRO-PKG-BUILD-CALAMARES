@@ -1,0 +1,45 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] fstab, initcpiocfg: compare filesystem names case-insensitively
+
+An encrypted btrfs root reaches GlobalStorage as fs "Btrfs" (KPMcore's name for the
+filesystem inside LUKS); a plain one as "btrfs". The mount module lowercases it and
+creates the subvolumes, but fstab compared exactly and wrote "/" without subvol=@ and
+no @home/@log lines, and initcpiocfg left out the btrfs module: the installed system
+mounted the btrfs top level as root and dropped to emergency mode.
+---
+--- a/src/modules/fstab/main.py
++++ b/src/modules/fstab/main.py
+@@ -200,7 +200,7 @@ class FstabGenerator(object):
+ 
+             for partition in self.partitions:
+                 # Special treatment for a btrfs subvolumes
+-                if (partition["fs"] == "btrfs"
++                if (partition["fs"].lower() == "btrfs"
+                    and partition["mountPoint"] == "/"):
+                     # Subvolume list has been created in mount.conf and curated in mount module,
+                     # so all subvolumes here should be safe to add to fstab
+@@ -212,7 +212,7 @@ class FstabGenerator(object):
+                         dct = self.generate_fstab_line_info(mount_entry)
+                         if dct:
+                             self.print_fstab_line(dct, file=fstab_file)
+-                elif partition["fs"] != "zfs":  # zfs partitions don't need an entry in fstab
++                elif partition["fs"].lower() != "zfs":  # zfs partitions don't need an entry in fstab
+                     dct = self.generate_fstab_line_info(partition)
+                     if dct:
+                         self.print_fstab_line(dct, file=fstab_file)
+--- a/src/modules/initcpiocfg/main.py
++++ b/src/modules/initcpiocfg/main.py
+@@ -147,11 +147,11 @@ def find_initcpio_features(partitions, root_mount_point):
+             if "luksMapperName" in partition:
+                 openswap_hook = True
+ 
+-        if partition["fs"] == "btrfs":
++        if partition["fs"].lower() == "btrfs":
+             uses_btrfs = True
+ 
+         # In addition to checking the filesystem, check to ensure that zfs is enabled
+-        if partition["fs"] == "zfs" and libcalamares.globalstorage.contains("zfsPoolInfo"):
++        if partition["fs"].lower() == "zfs" and libcalamares.globalstorage.contains("zfsPoolInfo"):
+             uses_zfs = True
+ 
+         if "lvm2" in partition["fs"]:

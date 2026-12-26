@@ -1,0 +1,24 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] partition: give / the systemd root GPT type on UEFI
+
+When the partition layout sets no explicit type for the root partition and
+the system boots UEFI, mark it SD_GPT_ROOT_X86_64. systemd's gpt-auto
+generator can then find root by itself, so a broken fstab or boot entry no
+longer leaves the system unbootable. An explicit partType still wins.
+
+Ported from CachyOS cachyos-calamares 6d6b96fc0.
+---
+--- a/src/modules/partition/core/PartitionLayout.cpp
++++ b/src/modules/partition/core/PartitionLayout.cpp
+@@ -356,6 +356,11 @@
+         {
+             part->setType( entry.partType );
+         }
++        else if ( entry.partMountPoint == "/" && PartUtils::isEfiSystem() )
++        {
++            // SD_GPT_ROOT_X86_64: lets systemd's gpt-auto generator find root without fstab
++            part->setType( "4f68bce3-e8cd-4db1-96e7-fbcaf984b709" );
++        }
+         if ( entry.partAttributes )
+         {
+             part->setAttributes( entry.partAttributes );

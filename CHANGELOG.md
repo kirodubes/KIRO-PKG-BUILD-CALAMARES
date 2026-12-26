@@ -5,6 +5,15 @@
 
 ---
 
+## 2026.12.26
+
+### What Changed
+- **calamares + calamares-next r38-13: the installer is complete in 12 more languages.** 20 newer texts ("Toggle log", ...) stayed English, and some
+  translations showed a wrong number or a broken line (Spanish "partición de 2000MiB2", Brazilian "timezone para 1"). Same repair as the KiroTux installer.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-13/`, `calamares-next-3.4.2.r38.g2050c63-13/` (new, with `lang-fixes.py` and `lang-fixes.json`)
+
 ## 2026.12.24
 
 ### What Changed
