@@ -1,0 +1,16 @@
+Calamares sometimes crashed while unpacking the system: the GUI thread read the progress text just as the job thread replaced it.
+Upstream pull request #2573 by Kel Modderman, not merged on 2026-12-26. Drop when our source has it.
+
+diff --git a/src/libcalamares/JobQueue.cpp b/src/libcalamares/JobQueue.cpp
+index 002899220..88f7b256d 100644
+--- a/src/libcalamares/JobQueue.cpp
++++ b/src/libcalamares/JobQueue.cpp
+@@ -436,7 +436,7 @@ public:
+                          << ')';
+                 o.refresh();  // So next time it shows the function header again
+                 emitProgress( 0.0 );  // 0% for *this job*
+-                connect( jobitem.job.data(), &Job::progress, this, &JobThread::emitProgress );
++                connect( jobitem.job.data(), &Job::progress, this, &JobThread::emitProgress, Qt::DirectConnection );
+                 auto result = jobitem.job->exec();
+                 if ( !failureEncountered && !result )
+                 {

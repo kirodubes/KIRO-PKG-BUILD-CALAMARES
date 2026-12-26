@@ -74,6 +74,8 @@ source=("calamares::git+https://codeberg.org/erikdubois/calamares"
         "0014-pyboost-show-python-job-name-from-the-start.patch"
         "0015-partition-models-in-main-thread.patch"
         "0016-partition-erase-old-signatures-on-new-swap.patch"
+        "0017-fstab-no-boot-fsck-for-xfs.patch"
+        "0018-jobqueue-progress-in-job-thread.patch"
         "calamares_nl.ts"
         "python_nl.po"
         "lang-fixes.py"
@@ -99,6 +101,8 @@ sha256sums=('SKIP'
             'f4f5303a82b14a3782caa0e7e37dce0de39899e52eb026b90757906fa9187aac'
             'cfbec9c3157f196dab271721fe605bde39bf2ec1a8587d97716b3d44bcdd9aa3'
             'ce044acecc91c5819d2746f1802ead107b191a128bfb280ce2cb272ecddf6df4'
+            'e83c1546468e3cd9ff6b34813ba32d91be3ac05635ebdda24fd66afb67516e99'
+            'ff225cfd89818f108948fc8a2abd173fd2de5edfe8764c49a331a1572dac05a6'
             '3648e0b91c2573fe92e0fc91cf3c31c323ec1761e154685a7efa2ceb050ee526'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2'
             '35f7a2495d14bf0a39add8534ea64d7a2d49021472748bbeb6367a48d4542526'
@@ -157,6 +161,12 @@ prepare() {
 
 	# mkswap leaves an older swap header further on: after hibernate blkid sees two types, no UUID, and the boot hangs.
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0016-partition-erase-old-signatures-on-new-swap.patch"
+
+	# xfs gets no boot-time fsck, like btrfs: fsck.xfs cannot start in a systemd initramfs (upstream #2565, merged 2026-12-20).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0017-fstab-no-boot-fsck-for-xfs.patch"
+
+	# Crash while unpacking the system: the progress text was read from two threads (upstream #2573, open).
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0018-jobqueue-progress-in-job-thread.patch"
 
 	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"
