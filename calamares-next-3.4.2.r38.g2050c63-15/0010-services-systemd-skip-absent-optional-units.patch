@@ -1,0 +1,58 @@
+From: kiro <kiro@localhost>
+Date: Tue, 15 Dec 2026 18:00:00 +0100
+Subject: [PATCH] services-systemd: skip optional units that are not installed
+
+An edition or ISO without one of the optional units' packages (firewalld, tuned,
+ananicy-cpp, cups) made services-systemd log two "Cannot enable systemd unit"
+warnings per missing unit. A non-mandatory "enable" of a unit
+with no unit file in the target is now skipped with a debug line; real failures
+of installed units still warn, and mandatory units still fail the install.
+---
+--- a/src/modules/services-systemd/main.py
++++ b/src/modules/services-systemd/main.py
+@@ -12,6 +12,8 @@
+ #
+ #   Calamares is Free Software: see the License-Identifier above.
+ 
++import os
++
+ import libcalamares
+ 
+ 
+@@ -26,6 +28,23 @@
+     return _("Configure systemd units")
+ 
+ 
++UNIT_DIRS = ("etc/systemd/system", "run/systemd/system", "usr/local/lib/systemd/system", "usr/lib/systemd/system",
++             "lib/systemd/system")
++
++
++def unit_exists(name):
++    """Return True when the target system has a unit file for @p name (template units included)."""
++    root = libcalamares.globalstorage.value("rootMountPoint")
++    if not root:
++        return True
++    if "." not in name:
++        name += ".service"
++    candidates = {name}
++    if "@" in name:
++        candidates.add(name.split("@", 1)[0] + "@" + name[name.rindex("."):])
++    return any(os.path.lexists(os.path.join(root, d, c)) for d in UNIT_DIRS for c in candidates)
++
++
+ def systemctl(units):
+     """
+     For each entry in @p units, run "systemctl <action> <name>",
+@@ -49,6 +68,12 @@
+             action = unit.get("action", "enable")
+             mandatory = unit.get("mandatory", False)
+ 
++        # A unit whose package an earlier job removed (an edition without it, a deselected extra) is not an error
++        # when the entry is optional: skip it instead of warning "Cannot enable".
++        if action == "enable" and not mandatory and not unit_exists(name):
++            libcalamares.utils.debug("Skipping optional unit {}: not installed in the target".format(name))
++            continue
++
+         exit_code = libcalamares.utils.target_env_call(
+             ['systemctl', action, name]
+         )

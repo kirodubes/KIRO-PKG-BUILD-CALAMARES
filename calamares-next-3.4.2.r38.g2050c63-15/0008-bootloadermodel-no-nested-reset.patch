@@ -1,0 +1,23 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] partition: BootLoaderModel must not nest a model reset
+
+updateInternal() called QStandardItemModel::clear(), which begins a reset of its
+own inside update()/init()s beginResetModel(). Qt warns "beginResetModel called
+... without calling endResetModel first", rejects the outer endResetModel(), and
+the views keep stale rows: segfaults in the partition page (colorForPartition,
+PartitionModel::data, QtGui painting) when the swap choice changes on Erase disk.
+---
+--- a/src/modules/partition/core/BootLoaderModel.cpp
++++ b/src/modules/partition/core/BootLoaderModel.cpp
+@@ -77,7 +77,10 @@ void
+ BootLoaderModel::updateInternal()
+ {
+     QMutexLocker lock( &m_lock );
+-    clear();
++    // Not clear(): QStandardItemModel::clear() starts a model reset of its own, nested inside the one update() and
++    // init() already hold. Qt 6 then rejects the outer endResetModel(), the views never hear about the reset, keep
++    // pointers to the removed rows and crash while painting (Erase disk + a swap choice, KiroTux 2026-12-14).
++    removeRows( 0, rowCount() );
+     createMbrItems();
+ 
+     // An empty model is possible if you don't have permissions: don't crash though.

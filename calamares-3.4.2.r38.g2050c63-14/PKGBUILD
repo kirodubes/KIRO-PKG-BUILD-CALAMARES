@@ -110,7 +110,7 @@ sha256sums=('SKIP'
             'bb7bea64e81b4e2fdb2b22c514247a94c8624c5f9cbf3e102c0f138ba89a9b00'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2'
             '35f7a2495d14bf0a39add8534ea64d7a2d49021472748bbeb6367a48d4542526'
-            '9551e43de320bd4aa841f03ba8f4fd4bbaf1f003da33d6351df34ed000b3bfb3')
+            'cfb2ed194f77dbc22dbc8030f09c21af106dad1a46a260ca1ce043b2887577a3')
 
 prepare() {
 	#cp -rv ../modules/* "$srcdir/$_pkgname/src/modules/"

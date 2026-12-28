@@ -9,7 +9,7 @@
 
 ### What Changed
 - **Missing spaces in the installer texts** repaired in German, Spanish, French, Italian, Polish and Turkish ("Erstelleneue", "Crea nuova2000MiB").
-  In calamares-next first; calamares and kirotux-calamares follow after the Kiro-next test.
+  Seen right on a Kiro-next ISO in German, French, Spanish and Polish; Italian and French got one more each. Now in calamares and kirotux-calamares too.
 - **calamares-next r38-14: readable partition names, and an earlier word about a Windows that wasn't shut down.** The names under the bars were painted black, unreadable on our dark theme;
   they now take the text colour of the theme (patch 0019). A hibernated Windows (Fast Startup) stopped the installation only after everything was filled in; now the partition page says so,
   for "Install alongside" and "Manual partitioning", in 14 languages (patch 0020). The check at the start of the installation stays. `calamares` follows after a complete installation.

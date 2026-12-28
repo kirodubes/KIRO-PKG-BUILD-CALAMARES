@@ -370,6 +370,10 @@
    [
     "particiciones",
     "particiones"
+   ],
+   [
+    "<strong>%3</strong>en la particion",
+    "<strong>%3</strong> en la partición"
    ]
   ],
   "fr": [
@@ -380,6 +384,14 @@
    [
     "annuler ces changements.<strong>",
     "annuler ces changements.</strong>"
+   ],
+   [
+    "<strong>à côté</strong>d'un",
+    "<strong>à côté</strong> d'un"
+   ],
+   [
+    "<em>primaires</em>peuvent",
+    "<em>primaires</em> peuvent"
    ]
   ],
   "it_IT": [
@@ -390,6 +402,22 @@
    [
     "<h1>Tutto fatto.</ h1>",
     "<h1>Tutto fatto.</h1>"
+   ],
+   [
+    "Crea nuova<strong>",
+    "Crea nuova <strong>"
+   ],
+   [
+    "Crea utente<strong>",
+    "Crea utente <strong>"
+   ],
+   [
+    "su un<strong>nuovo",
+    "su un <strong>nuovo"
+   ],
+   [
+    "Configura una<strong>nuova",
+    "Configura una <strong>nuova"
    ]
   ],
   "pl": [
@@ -400,6 +428,10 @@
    [
     "<h1>Witamy w instalatorze %1<",
     "<h1>Witamy w instalatorze %1</h1><"
+   ],
+   [
+    "ustawienie to<strong>",
+    "ustawienie to <strong>"
    ]
   ],
   "pt_BR": [
@@ -426,6 +458,14 @@
    [
     "aygıtındaki bir bölüm tablosunu algılayamaz</strong>",
     "aygıtındaki <strong>bir bölüm tablosunu algılayamaz</strong>"
+   ],
+   [
+    "yalnızca<strong>BIOS",
+    "yalnızca <strong>BIOS"
+   ],
+   [
+    "MB</strong>bölüm",
+    "MB</strong> bölüm"
    ]
   ],
   "zh_CN": [
@@ -436,6 +476,20 @@
    [
     "％2",
     "%2"
+   ]
+  ],
+  "de": [
+   [
+    "<strong>GRUB</strong>installieren",
+    "<strong>GRUB</strong> installieren"
+   ],
+   [
+    "Erstelle<strong>neue",
+    "Erstelle <strong>neue"
+   ],
+   [
+    "%3MiB</strong>ändern",
+    "%3MiB</strong> ändern"
    ]
   ]
  }

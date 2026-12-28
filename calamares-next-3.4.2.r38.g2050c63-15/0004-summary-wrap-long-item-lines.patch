@@ -1,0 +1,17 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] summary: wrap long item lines
+
+A Summary item body was a QLabel without word wrap, so a long value (the
+KiroTux extras page stores every removed package name) ran off the page.
+---
+--- a/src/modules/summary/SummaryPage.cpp
++++ b/src/modules/summary/SummaryPage.cpp
+@@ -74,6 +74,8 @@
+     label->setMargin( Calamares::defaultFontHeight() / 2 );
+     label->setAutoFillBackground( true );
+     label->setPalette( bodyPalette );
++    // Long values (the KiroTux extras line lists every removed package) wrap instead of running off the page.
++    label->setWordWrap( true );
+     label->setText( text );
+     return label;
+ }
