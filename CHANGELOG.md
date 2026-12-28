@@ -13,6 +13,8 @@
 - **calamares-next r38-14: readable partition names, and an earlier word about a Windows that wasn't shut down.** The names under the bars were painted black, unreadable on our dark theme;
   they now take the text colour of the theme (patch 0019). A hibernated Windows (Fast Startup) stopped the installation only after everything was filled in; now the partition page says so,
   for "Install alongside" and "Manual partitioning", in 14 languages (patch 0020). The check at the start of the installation stays. `calamares` follows after a complete installation.
+- **calamares r38-14: the same two patches (0019, 0020) for Kiro**, after a complete Kiro-next installation in QEMU: names readable, Windows in the boot menu before the first start,
+  both systems start, message with a sleeping Windows. The missing spaces are not in it yet: that repair came after the package of the tested ISO.
 - The test route for installer changes is in `CLAUDE.md`: QEMU, then `-next` with a Kiro-next ISO, then the production packages.
 
 ### Technical Details
@@ -22,7 +24,7 @@
 
 ### Files Modified
 - `lang-fixes.json` and its checksum in `PKGBUILD`, in the next-r38-14 folder
-- `calamares-next-3.4.2.r38.g2050c63-14/` (new), `CLAUDE.md`
+- `calamares-next-3.4.2.r38.g2050c63-14/` (new), `calamares-3.4.2.r38.g2050c63-14/` (new), `CLAUDE.md`
 
 ## 2026.12.26
 

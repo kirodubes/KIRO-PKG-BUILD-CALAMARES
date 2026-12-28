@@ -1,0 +1,93 @@
+From c861fe121259b967e552be5ecce97ccbc7aed273 Mon Sep 17 00:00:00 2001
+From: kiro <kiro@localhost>
+Date: Tue, 15 Dec 2026 22:05:46 +0100
+Subject: [PATCH] pyboost: keep Python return values alive while bp::extract
+ reads them
+
+PythonJob::emitProgress() built a bp::extract<std::string> straight from
+the temporary returned by calling the module's pretty_status_message():
+
+    bp::extract< std::string > result( m_d->m_prettyStatusMessage() );
+    r = result.check() ? QString::fromStdString( result() ) : ...;
+
+bp::extract keeps only a raw PyObject pointer, not a reference. The
+temporary bp::object dies at the end of the first statement, dropping the
+last reference to the returned str, so result() reads freed memory. The
+symptom: progress texts arrived corrupted in the UI. A packages module
+returned "Removing 5 packages." and the installer showed "Removing 5
+pckages."; in gdb, setDescription() received "Removing 5 p\x00ckages.".
+Modules that return a long-lived string (a module global) are not hit,
+which is why the bug shows only for freshly formatted messages.
+
+Hold the returned object in a named bp::object for as long as the
+extractor is used. Do the same for the identical pattern in
+pythonStringMethod() (pretty_name()), for the run() __doc__ lookup, and
+for the dict-key extractors in PythonHelper.cpp, so no extractor outlives
+the object it points to.
+---
+ src/libcalamares/pyboost/PythonHelper.cpp |  6 ++++--
+ src/libcalamares/pyboost/PythonJob.cpp    | 10 +++++++---
+ 2 files changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/src/libcalamares/pyboost/PythonHelper.cpp b/src/libcalamares/pyboost/PythonHelper.cpp
+index cc9df45..7fb6d0a 100644
+--- a/src/libcalamares/pyboost/PythonHelper.cpp
++++ b/src/libcalamares/pyboost/PythonHelper.cpp
+@@ -82,7 +82,8 @@ variantMapFromPyDict( const boost::python::dict& pyDict )
+     bp::list keys = pyDict.keys();
+     for ( int i = 0; i < bp::len( keys ); ++i )
+     {
+-        bp::extract< std::string > extracted_key( keys[ i ] );
++        bp::object pykey = keys[ i ];
++        bp::extract< std::string > extracted_key( pykey );
+         if ( !extracted_key.check() )
+         {
+             cDebug() << "Key invalid, map might be incomplete.";
+@@ -105,7 +106,8 @@ variantHashFromPyDict( const boost::python::dict& pyDict )
+     bp::list keys = pyDict.keys();
+     for ( int i = 0; i < bp::len( keys ); ++i )
+     {
+-        bp::extract< std::string > extracted_key( keys[ i ] );
++        bp::object pykey = keys[ i ];
++        bp::extract< std::string > extracted_key( pykey );
+         if ( !extracted_key.check() )
+         {
+             cDebug() << "Key invalid, map might be incomplete.";
+diff --git a/src/libcalamares/pyboost/PythonJob.cpp b/src/libcalamares/pyboost/PythonJob.cpp
+index c2471d7..643e89f 100644
+--- a/src/libcalamares/pyboost/PythonJob.cpp
++++ b/src/libcalamares/pyboost/PythonJob.cpp
+@@ -253,7 +253,8 @@ pythonStringMethod( bp::dict& script, const char* funcName )
+     bp::object func = script.get( funcName, bp::object() );
+     if ( !func.is_none() )
+     {
+-        bp::extract< std::string > result( func() );
++        bp::object o = func();
++        bp::extract< std::string > result( o );
+         return result.check() ? QString::fromStdString( result() ).trimmed() : QString();
+     }
+     return QString();
+@@ -307,7 +308,8 @@ PythonJob::exec()
+         QString possibleDescription = pythonStringMethod( scriptNamespace, "pretty_name" );
+         if ( possibleDescription.isEmpty() )
+         {
+-            bp::extract< std::string > entryPoint_doc_attr( entryPoint.attr( "__doc__" ) );
++            bp::object doc = entryPoint.attr( "__doc__" );
++            bp::extract< std::string > entryPoint_doc_attr( doc );
+ 
+             if ( entryPoint_doc_attr.check() )
+             {
+@@ -369,7 +371,9 @@ PythonJob::emitProgress( qreal progressValue )
+     if ( m_d && !m_d->m_prettyStatusMessage.is_none() )
+     {
+         QString r;
+-        bp::extract< std::string > result( m_d->m_prettyStatusMessage() );
++        // Keep the returned object alive: bp::extract only holds a raw pointer to it.
++        bp::object msg = m_d->m_prettyStatusMessage();
++        bp::extract< std::string > result( msg );
+         r = result.check() ? QString::fromStdString( result() ).trimmed() : QString();
+         if ( !r.isEmpty() )
+         {
+-- 
+2.56.1
+
