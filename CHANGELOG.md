@@ -5,6 +5,21 @@
 
 ---
 
+## 2026.12.28
+
+### What Changed
+- **calamares-next r38-14: readable partition names, and an earlier word about a Windows that wasn't shut down.** The names under the bars were painted black, unreadable on our dark theme;
+  they now take the text colour of the theme (patch 0019). A hibernated Windows (Fast Startup) stopped the installation only after everything was filled in; now the partition page says so,
+  for "Install alongside" and "Manual partitioning", in 14 languages (patch 0020). The check at the start of the installation stays. `calamares` follows after a complete installation.
+- The test route for installer changes is in `CLAUDE.md`: QEMU, then `-next` with a Kiro-next ISO, then the production packages.
+
+### Technical Details
+- Patch 0020 asks `ntfs-3g.probe` while the disks are read (in the loading thread). `isAtEnd()` is false for a sleeping Windows, so Next calls `next()`, which shows the message.
+- Tested in a QEMU machine with a hibernated and a clean NTFS partition, in English and German.
+
+### Files Modified
+- `calamares-next-3.4.2.r38.g2050c63-14/` (new), `CLAUDE.md`
+
 ## 2026.12.26
 
 ### What Changed

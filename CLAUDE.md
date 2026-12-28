@@ -30,6 +30,14 @@ bash copy-files-to-all-folders.sh   # propagate build.sh to every subdir that ha
 
 The root `build.sh` is the canonical template — `copy-files-to-all-folders.sh` copies it to all package subdirs, so edits to shared build logic should be made in the root `build.sh` first, then propagated.
 
+## Test route for every installer change (Erik, 2026-12-28)
+
+1. A test build in a QEMU machine (live ISO, `pacman -U` the test package, run the installer).
+2. `calamares-next` / `kiro-calamares-config-next`, a Kiro-next ISO and a complete installation: that is what `-next` is for.
+3. Only when that goes well: copy the same patches to `calamares` and to KiroTux, each with its own patch number.
+
+Use this route without asking which one. Building or publishing the production packages is asked first.
+
 ## Version scheme
 
 - **Date-versioned packages** (`pkgver` matches `^[0-9]{2}\.[0-9]{2}$`, e.g. `26.05`): `bump_version()` auto-increments to `YY.MM` + two-digit `pkgrel`. A new month resets `pkgrel` to `01`.
