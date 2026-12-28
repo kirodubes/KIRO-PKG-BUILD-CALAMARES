@@ -1,0 +1,65 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] locale: recompute formats when the language changes
+
+GeoIP usually sets the location while the installer UI is still English,
+so every LC_* is derived from en_US. A language picked on the Welcome page
+afterwards only updated LANG: Calamares recomputed LC_* only when the
+location changed. Recompute them on locale-page activation as well, from
+the current language and country, unless the user set them explicitly.
+---
+--- a/src/modules/locale/Config.cpp
++++ b/src/modules/locale/Config.cpp
+@@ -228,6 +228,20 @@
+ 
+ Config::~Config() {}
+ 
++static void
++copyLCValues( LocaleConfiguration& to, const LocaleConfiguration& from )
++{
++    to.lc_numeric = from.lc_numeric;
++    to.lc_time = from.lc_time;
++    to.lc_monetary = from.lc_monetary;
++    to.lc_paper = from.lc_paper;
++    to.lc_name = from.lc_name;
++    to.lc_address = from.lc_address;
++    to.lc_telephone = from.lc_telephone;
++    to.lc_measurement = from.lc_measurement;
++    to.lc_identification = from.lc_identification;
++}
++
+ void
+ Config::setCurrentLocation()
+ {
+@@ -239,6 +253,15 @@
+     {
+         auto newLocale = automaticLocaleConfiguration();
+         setLanguage( newLocale.language() );
++
++        // GeoIP usually sets the location while the UI is still English, so the formats were
++        // derived from en_US; a language picked on the Welcome page afterwards must update them too.
++        if ( m_currentLocation && !m_selectedLocaleConfiguration.explicit_lc )
++        {
++            copyLCValues( m_selectedLocaleConfiguration, newLocale );
++            emit currentLCStatusChanged( currentLCStatus() );
++            emit currentLCCodeChanged( currentLCCode() );
++        }
+     }
+ }
+ 
+@@ -294,15 +317,7 @@
+     {
+         if ( !m_selectedLocaleConfiguration.explicit_lc )
+         {
+-            m_selectedLocaleConfiguration.lc_numeric = newLocale.lc_numeric;
+-            m_selectedLocaleConfiguration.lc_time = newLocale.lc_time;
+-            m_selectedLocaleConfiguration.lc_monetary = newLocale.lc_monetary;
+-            m_selectedLocaleConfiguration.lc_paper = newLocale.lc_paper;
+-            m_selectedLocaleConfiguration.lc_name = newLocale.lc_name;
+-            m_selectedLocaleConfiguration.lc_address = newLocale.lc_address;
+-            m_selectedLocaleConfiguration.lc_telephone = newLocale.lc_telephone;
+-            m_selectedLocaleConfiguration.lc_measurement = newLocale.lc_measurement;
+-            m_selectedLocaleConfiguration.lc_identification = newLocale.lc_identification;
++            copyLCValues( m_selectedLocaleConfiguration, newLocale );
+ 
+             emit currentLCStatusChanged( currentLCStatus() );
+         }
