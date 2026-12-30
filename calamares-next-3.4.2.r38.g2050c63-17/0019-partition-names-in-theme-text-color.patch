@@ -1,0 +1,28 @@
+From 206588dd6ef28a689efeb8a727bcf642745e66a1 Mon Sep 17 00:00:00 2001
+From: kiro <kiro@localhost>
+Date: Mon, 28 Dec 2026 20:35:17 +0100
+Subject: [PATCH 19/20] Partition: draw the partition names in the text color
+ of the theme
+
+The names under the bars were always black, unreadable on a dark theme.
+---
+ src/modules/partition/gui/PartitionLabelsView.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/modules/partition/gui/PartitionLabelsView.cpp b/src/modules/partition/gui/PartitionLabelsView.cpp
+index b9e315edb..83d5e4dcb 100644
+--- a/src/modules/partition/gui/PartitionLabelsView.cpp
++++ b/src/modules/partition/gui/PartitionLabelsView.cpp
+@@ -373,7 +373,8 @@ PartitionLabelsView::drawLabel( QPainter* painter,
+                                 const QPoint& pos,
+                                 bool selected )
+ {
+-    painter->setPen( Qt::black );
++    // The theme's own text color: black is unreadable on a dark theme.
++    painter->setPen( palette().color( QPalette::WindowText ) );
+     int vertOffset = 0;
+     int width = 0;
+     for ( const QString& textLine : text )
+-- 
+2.98.0
+

@@ -1,0 +1,552 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] partition: change models in the main thread, one choice at a time
+
+The partition page runs revertDevice() in a QtConcurrent worker. That worker did
+not only scan the disk, it also deleted the old Device and reset the partition,
+device and boot loader models while the main thread was using them. Result: heap
+corruption, and the installer crashed after changing the swap or file system
+choice. gdb showed two places on a BIOS computer: the modelReset lambda of the
+boot loader combo box, and scanForLVMPVs() in refreshAfterModelChange().
+
+- The scan stays in the worker. Everything after it runs in the thread of
+  PartitionCoreModule, and the worker waits for it, so the order is the same.
+  "Replace a partition" and "Revert All Changes" follow the same rule.
+- KPMcore runs commands in a nested event loop, so the user could make the next
+  choice while the current one was half done. A choice made meanwhile now waits,
+  only the latest one is applied, and Next is disabled until it is.
+- PartitionModel::init() releases its lock before the reset signal, like
+  ResetHelper does. The views now read the model from the same thread, so
+  "Revert All Changes" would wait for itself otherwise.
+- revertDevice() deletes the old Device last, after every model has the new one.
+- The modelReset lambda gets a context object.
+---
+diff --git a/src/modules/partition/core/PartitionCoreModule.cpp b/src/modules/partition/core/PartitionCoreModule.cpp
+index 42c817a..ac2ae4b 100644
+--- a/src/modules/partition/core/PartitionCoreModule.cpp
++++ b/src/modules/partition/core/PartitionCoreModule.cpp
+@@ -61,6 +61,7 @@
+ #include <QDir>
+ #include <QFutureWatcher>
+ #include <QStandardItemModel>
++#include <QThread>
+ #include <QtConcurrent/QtConcurrent>
+ 
+ using Calamares::Partition::isPartitionFreeSpace;
+@@ -129,7 +130,7 @@ struct PartitionCoreModule::DeviceInfo
+ {
+     DeviceInfo( Device* );
+     ~DeviceInfo();
+-    QScopedPointer< Device > device;
++    QSharedPointer< Device > device;
+     QScopedPointer< PartitionModel > partitionModel;
+     const QScopedPointer< Device > immutableDevice;
+ 
+@@ -1063,6 +1064,19 @@ PartitionCoreModule::revert()
+ }
+ 
+ 
++void
++PartitionCoreModule::runInOwnThread( const std::function< void() >& function )
++{
++    if ( QThread::currentThread() == thread() )
++    {
++        function();
++    }
++    else
++    {
++        QMetaObject::invokeMethod( this, function, Qt::BlockingQueuedConnection );
++    }
++}
++
+ void
+ PartitionCoreModule::revertAllDevices()
+ {
+@@ -1079,13 +1093,17 @@ PartitionCoreModule::revertAllDevices()
+ 
+                 if ( vgJob )
+                 {
+-                    vgJob->undoPreview();
++                    runInOwnThread(
++                        [ & ]
++                        {
++                            vgJob->undoPreview();
+ 
+-                    ( *it )->forgetChanges();
++                            ( *it )->forgetChanges();
+ 
+-                    m_deviceModel->removeDevice( ( *it )->device.data() );
++                            m_deviceModel->removeDevice( ( *it )->device.data() );
+ 
+-                    it = m_deviceInfos.erase( it );
++                            it = m_deviceInfos.erase( it );
++                        } );
+ 
+                     continue;
+                 }
+@@ -1096,7 +1114,7 @@ PartitionCoreModule::revertAllDevices()
+         ++it;
+     }
+ 
+-    refreshAfterModelChange();
++    runInOwnThread( [ this ] { refreshAfterModelChange(); } );
+ }
+ 
+ 
+@@ -1110,30 +1128,39 @@ PartitionCoreModule::revertDevice( Device* dev, bool individualRevert )
+     {
+         return;
+     }
+-    devInfo->forgetChanges();
+     CoreBackend* backend = CoreBackendManager::self()->backend();
+     Device* newDev = backend->scanDevice( devInfo->device->deviceNode() );
+-    devInfo->device.reset( newDev );
+-    devInfo->partitionModel->init( newDev, m_osproberLines );
+-
+-    m_deviceModel->swapDevice( dev, newDev );
+ 
+-    QList< Device* > devices;
+-    for ( DeviceInfo* const info : m_deviceInfos )
+-    {
+-        if ( info && !info->device.isNull() && info->device->type() == Device::Type::Disk_Device )
++    // Only the (slow) scan may run in a worker thread. Everything below deletes or
++    // resets what the views on the partition page are showing.
++    runInOwnThread(
++        [ & ]
+         {
+-            devices.append( info->device.data() );
+-        }
+-    }
++            devInfo->forgetChanges();
++            // The views react to each reset signal at once and still find the old
++            // device through the other models, so it is deleted at the end.
++            const QSharedPointer< Device > oldDevice = devInfo->device;
++            devInfo->device.reset( newDev );
++            m_deviceModel->swapDevice( dev, newDev );
++            devInfo->partitionModel->init( newDev, m_osproberLines );
++
++            QList< Device* > devices;
++            for ( DeviceInfo* const info : m_deviceInfos )
++            {
++                if ( info && !info->device.isNull() && info->device->type() == Device::Type::Disk_Device )
++                {
++                    devices.append( info->device.data() );
++                }
++            }
+ 
+-    m_bootLoaderModel->init( devices );
++            m_bootLoaderModel->init( devices );
+ 
+-    if ( individualRevert )
+-    {
+-        refreshAfterModelChange();
+-    }
+-    Q_EMIT deviceReverted( newDev );
++            if ( individualRevert )
++            {
++                refreshAfterModelChange();
++            }
++            Q_EMIT deviceReverted( newDev );
++        } );
+ }
+ 
+ 
+diff --git a/src/modules/partition/core/PartitionCoreModule.h b/src/modules/partition/core/PartitionCoreModule.h
+index 08b92ab..deaa023 100644
+--- a/src/modules/partition/core/PartitionCoreModule.h
++++ b/src/modules/partition/core/PartitionCoreModule.h
+@@ -212,7 +212,10 @@ public:
+     Partition* findPartitionByMountPoint( const QString& mountPoint ) const;
+ 
+     void revert();  // full revert, thread safe, calls doInit
+-    void revertAllDevices();  // convenience function, calls revertDevice
++    void revertAllDevices();
++
++    /** @brief Runs @p function in the thread of this object (and of the views), waits for it. */
++    void runInOwnThread( const std::function< void() >& function );  // convenience function, calls revertDevice
+     /** @brief rescans a single Device and updates DeviceInfo
+      *
+      * When @p individualRevert is true, calls refreshAfterModelChange(),
+diff --git a/src/modules/partition/core/PartitionModel.cpp b/src/modules/partition/core/PartitionModel.cpp
+index a9d49dc..5ce0411 100644
+--- a/src/modules/partition/core/PartitionModel.cpp
++++ b/src/modules/partition/core/PartitionModel.cpp
+@@ -58,11 +58,10 @@ PartitionModel::PartitionModel( QObject* parent )
+ void
+ PartitionModel::init( Device* device, const OsproberEntryList& osproberEntries )
+ {
+-    QMutexLocker lock( &m_lock );
+-    beginResetModel();
++    // Unlocks before the reset signal: a view in this thread reads the model right away
++    ResetHelper helper( this );
+     m_device = device;
+     m_osproberEntries = osproberEntries;
+-    endResetModel();
+ }
+ 
+ int
+diff --git a/src/modules/partition/gui/ChoicePage.cpp b/src/modules/partition/gui/ChoicePage.cpp
+index 382c1a7..096fbbd 100644
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -54,6 +54,7 @@
+ #include <QFutureWatcher>
+ #include <QLabel>
+ #include <QListView>
++#include <QTimer>
+ #include <QtConcurrent/QtConcurrent>
+ 
+ using Calamares::Partition::findPartitionByPath;
+@@ -398,9 +399,48 @@ ChoicePage::checkInstallChoiceRadioButton( InstallChoice c )
+  *      updateDeviceStatePreview()) and finally sets up the available actions and their
+  *      text by calling ChoicePage::setupActions().
+  */
++void
++ChoicePage::finishChoice()
++{
++    m_choiceBusy = false;
++    if ( m_devicePending || m_actionPending )
++    {
++        QTimer::singleShot( 0,
++                            this,
++                            [ this ]
++                            {
++                                if ( m_choiceBusy )
++                                {
++                                    return;  // A newer choice is running, it ends here as well
++                                }
++                                const bool device = m_devicePending;
++                                const bool action = m_actionPending;
++                                m_devicePending = false;
++                                m_actionPending = false;
++                                if ( device )
++                                {
++                                    applyDeviceChoice();
++                                }
++                                else if ( action && selectedDevice() )
++                                {
++                                    applyActionChoice( m_config->installChoice() );
++                                }
++                                updateNextEnabled();
++                            } );
++    }
++    updateNextEnabled();
++}
++
+ void
+ ChoicePage::applyDeviceChoice()
+ {
++    if ( m_choiceBusy )
++    {
++        m_devicePending = true;
++        updateNextEnabled();
++        return;
++    }
++
+     if ( !selectedDevice() )
+     {
+         hideButtons();
+@@ -409,6 +449,7 @@ ChoicePage::applyDeviceChoice()
+ 
+     if ( m_core->isDirty() )
+     {
++        m_choiceBusy = true;
+         ScanningDialog::run(
+             QtConcurrent::run(
+                 [ = ]
+@@ -416,7 +457,15 @@ ChoicePage::applyDeviceChoice()
+                     QMutexLocker locker( &m_coreMutex );
+                     m_core->revertAllDevices();
+                 } ),
+-            [ this ] { continueApplyDeviceChoice(); },
++            [ this ]
++            {
++                m_choiceBusy = false;
++                continueApplyDeviceChoice();
++                if ( !m_choiceBusy )
++                {
++                    finishChoice();
++                }
++            },
+             this );
+     }
+     else
+@@ -493,6 +542,15 @@ ChoicePage::onEraseSwapChoiceChanged()
+ void
+ ChoicePage::applyActionChoice( InstallChoice choice )
+ {
++    if ( m_choiceBusy )
++    {
++        m_actionPending = true;
++        updateNextEnabled();
++        return;
++    }
++    m_choiceBusy = true;
++    bool isScanning = m_core->isDirty() && choice != InstallChoice::NoChoice;
++
+     cDebug() << "InstallChoice" << choice << Config::installChoiceNames().find( choice );
+     m_beforePartitionBarsView->selectionModel()->disconnect( SIGNAL( currentRowChanged( QModelIndex, QModelIndex ) ) );
+     auto priorSelection = m_beforePartitionBarsView->selectionModel()->currentIndex();
+@@ -526,6 +584,7 @@ ChoicePage::applyActionChoice( InstallChoice choice )
+                 {
+                     PartitionActions::doAutopartition( m_core, selectedDevice(), options );
+                     Q_EMIT deviceChosen();
++                    finishChoice();
+                 },
+                 this );
+         }
+@@ -546,7 +605,7 @@ ChoicePage::applyActionChoice( InstallChoice choice )
+                         QMutexLocker locker( &m_coreMutex );
+                         m_core->revertDevice( selectedDevice() );
+                     } ),
+-                [] {},
++                [ this ] { finishChoice(); },
+                 this );
+         }
+         connect( m_beforePartitionBarsView->selectionModel(),
+@@ -577,7 +636,7 @@ ChoicePage::applyActionChoice( InstallChoice choice )
+                     // We need to reupdate after reverting because the splitter widget is
+                     // not a true view.
+                     updateActionChoicePreview( m_config->installChoice() );
+-                    updateNextEnabled();
++                    finishChoice();
+                 },
+                 this );
+         }
+@@ -598,7 +657,7 @@ ChoicePage::applyActionChoice( InstallChoice choice )
+                         QMutexLocker locker( &m_coreMutex );
+                         m_core->revertDevice( selectedDevice() );
+                     } ),
+-                [] {},
++                [ this ] { finishChoice(); },
+                 this );
+         }
+         break;
+@@ -607,6 +666,10 @@ ChoicePage::applyActionChoice( InstallChoice choice )
+     }
+     updateNextEnabled();
+     updateActionChoicePreview( choice );
++    if ( !isScanning )
++    {
++        finishChoice();
++    }
+ }
+ 
+ void
+@@ -835,81 +898,85 @@ ChoicePage::doReplaceSelectedPartition( const QModelIndex& current )
+                     m_core->revertDevice( selectedDevice() );
+                 }
+ 
+-                // if the partition is unallocated(free space), we don't replace it but create new one
+-                // with the same first and last sector
+-                Partition* selectedPartition
+-                    = static_cast< Partition* >( current.data( PartitionModel::PartitionPtrRole ).value< void* >() );
+-                if ( isPartitionFreeSpace( selectedPartition ) )
+-                {
+-                    //NOTE: if the selected partition is free space, we don't deal with
+-                    //      a separate /home partition at all because there's no existing
+-                    //      rootfs to read it from.
+-                    PartitionRole newRoles = PartitionRole( PartitionRole::Primary );
+-                    PartitionNode* newParent = selectedDevice()->partitionTable();
+-
+-                    if ( selectedPartition->parent() )
+-                    {
+-                        Partition* parent = dynamic_cast< Partition* >( selectedPartition->parent() );
+-                        if ( parent && parent->roles().has( PartitionRole::Extended ) )
+-                        {
+-                            newRoles = PartitionRole( PartitionRole::Logical );
+-                            newParent = findPartitionByPath( { selectedDevice() }, parent->partitionPath() );
+-                        }
+-                    }
+-
+-                    m_core->layoutApply( selectedDevice(),
+-                                         selectedPartition->firstSector(),
+-                                         selectedPartition->lastSector(),
+-                                         m_config->luksFileSystemType(),
+-                                         m_encryptWidget->passphrase(),
+-                                         newParent,
+-                                         newRoles );
+-                }
+-                else
+-                {
+-                    // We can't use the PartitionPtrRole because we need to make changes to the
+-                    // main DeviceModel, not the immutable copy.
+-                    QString partPath = current.data( PartitionModel::PartitionPathRole ).toString();
+-                    selectedPartition = findPartitionByPath( { selectedDevice() }, partPath );
+-                    if ( selectedPartition )
++                m_core->runInOwnThread(
++                    [ & ]
+                     {
+-                        // Find out is the selected partition has a rootfs. If yes, then make the
+-                        // m_reuseHomeCheckBox visible and set its text to something meaningful.
+-                        homePartitionPath->clear();
+-                        for ( const OsproberEntry& osproberEntry : m_core->osproberEntries() )
++                        // if the partition is unallocated(free space), we don't replace it but create new one
++                        // with the same first and last sector
++                        Partition* selectedPartition
++                            = static_cast< Partition* >( current.data( PartitionModel::PartitionPtrRole ).value< void* >() );
++                        if ( isPartitionFreeSpace( selectedPartition ) )
+                         {
+-                            if ( osproberEntry.path == partPath )
++                            //NOTE: if the selected partition is free space, we don't deal with
++                            //      a separate /home partition at all because there's no existing
++                            //      rootfs to read it from.
++                            PartitionRole newRoles = PartitionRole( PartitionRole::Primary );
++                            PartitionNode* newParent = selectedDevice()->partitionTable();
++
++                            if ( selectedPartition->parent() )
+                             {
+-                                *homePartitionPath = osproberEntry.homePath;
++                                Partition* parent = dynamic_cast< Partition* >( selectedPartition->parent() );
++                                if ( parent && parent->roles().has( PartitionRole::Extended ) )
++                                {
++                                    newRoles = PartitionRole( PartitionRole::Logical );
++                                    newParent = findPartitionByPath( { selectedDevice() }, parent->partitionPath() );
++                                }
+                             }
+-                        }
+-                        if ( homePartitionPath->isEmpty() )
+-                        {
+-                            doReuseHomePartition = false;
+-                        }
+-
+-                        Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
+-
+-                        PartitionActions::doReplacePartition( m_core,
+-                                                              selectedDevice(),
+-                                                              selectedPartition,
+-                                                              { gs->value( "defaultPartitionType" ).toString(),
+-                                                                m_config->replaceModeFilesystem(),
+-                                                                m_config->luksFileSystemType(),
+-                                                                m_encryptWidget->passphrase() } );
+-                        Partition* homePartition = findPartitionByPath( { selectedDevice() }, *homePartitionPath );
+ 
+-                        if ( homePartition && doReuseHomePartition )
+-                        {
+-                            PartitionInfo::setMountPoint( homePartition, "/home" );
+-                            gs->insert( "reuseHome", true );
++                            m_core->layoutApply( selectedDevice(),
++                                                 selectedPartition->firstSector(),
++                                                 selectedPartition->lastSector(),
++                                                 m_config->luksFileSystemType(),
++                                                 m_encryptWidget->passphrase(),
++                                                 newParent,
++                                                 newRoles );
+                         }
+                         else
+                         {
+-                            gs->insert( "reuseHome", false );
++                            // We can't use the PartitionPtrRole because we need to make changes to the
++                            // main DeviceModel, not the immutable copy.
++                            QString partPath = current.data( PartitionModel::PartitionPathRole ).toString();
++                            selectedPartition = findPartitionByPath( { selectedDevice() }, partPath );
++                            if ( selectedPartition )
++                            {
++                                // Find out is the selected partition has a rootfs. If yes, then make the
++                                // m_reuseHomeCheckBox visible and set its text to something meaningful.
++                                homePartitionPath->clear();
++                                for ( const OsproberEntry& osproberEntry : m_core->osproberEntries() )
++                                {
++                                    if ( osproberEntry.path == partPath )
++                                    {
++                                        *homePartitionPath = osproberEntry.homePath;
++                                    }
++                                }
++                                if ( homePartitionPath->isEmpty() )
++                                {
++                                    doReuseHomePartition = false;
++                                }
++
++                                Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
++
++                                PartitionActions::doReplacePartition( m_core,
++                                                                      selectedDevice(),
++                                                                      selectedPartition,
++                                                                      { gs->value( "defaultPartitionType" ).toString(),
++                                                                        m_config->replaceModeFilesystem(),
++                                                                        m_config->luksFileSystemType(),
++                                                                        m_encryptWidget->passphrase() } );
++                                Partition* homePartition = findPartitionByPath( { selectedDevice() }, *homePartitionPath );
++
++                                if ( homePartition && doReuseHomePartition )
++                                {
++                                    PartitionInfo::setMountPoint( homePartition, "/home" );
++                                    gs->insert( "reuseHome", true );
++                                }
++                                else
++                                {
++                                    gs->insert( "reuseHome", false );
++                                }
++                            }
+                         }
+-                    }
+-                }
++                    } );
+             },
+             m_reuseHomeCheckBox->isChecked() ),
+         [ this, homePartitionPath ]
+@@ -1505,6 +1572,11 @@ ChoicePage::isNextEnabled() const
+ bool
+ ChoicePage::calculateNextEnabled() const
+ {
++    if ( m_choiceBusy || m_devicePending || m_actionPending )
++    {
++        return false;
++    }
++
+     auto sm_p = m_beforePartitionBarsView ? m_beforePartitionBarsView->selectionModel() : nullptr;
+ 
+     switch ( m_config->installChoice() )
+@@ -1675,6 +1747,7 @@ ChoicePage::createBootloaderPanel()
+ 
+     connect( m_core->bootLoaderModel(),
+              &QAbstractItemModel::modelReset,
++             comboForBootloader,
+              [ this ]()
+              {
+                  if ( !m_bootloaderComboBox.isNull() )
+diff --git a/src/modules/partition/gui/ChoicePage.h b/src/modules/partition/gui/ChoicePage.h
+index 6a777e2..e374fbc 100644
+--- a/src/modules/partition/gui/ChoicePage.h
++++ b/src/modules/partition/gui/ChoicePage.h
+@@ -124,6 +124,7 @@ private:
+     void hideButtons();  // Hide everything when no device
+     void applyDeviceChoice();  // Start scanning new device
+     void continueApplyDeviceChoice();  // .. called after scan
++    void finishChoice();  // Ends a device or action choice, starts the one made meanwhile
+ 
+     void updateDeviceStatePreview();
+     void updateActionChoicePreview( Config::InstallChoice choice );
+@@ -175,6 +176,12 @@ private:
+     bool m_enableEncryptionWidget = false;
+     bool m_preCheckActivated = false;
+ 
++    // One choice at a time: running a command in KPMcore processes events, so
++    // the user can make the next choice while the current one is half done.
++    bool m_choiceBusy = false;
++    bool m_actionPending = false;
++    bool m_devicePending = false;
++
+     QMutex m_coreMutex;
+ };
+ 
+diff --git a/src/modules/partition/gui/PartitionPage.cpp b/src/modules/partition/gui/PartitionPage.cpp
+index 84e0e73..0cf8254 100644
+--- a/src/modules/partition/gui/PartitionPage.cpp
++++ b/src/modules/partition/gui/PartitionPage.cpp
+@@ -463,13 +463,12 @@ PartitionPage::onRevertClicked()
+             {
+                 QMutexLocker locker( &m_revertMutex );
+ 
+-                int oldIndex = m_ui->deviceComboBox->currentIndex();
+                 m_core->revertAllDevices();
+-                m_ui->deviceComboBox->setCurrentIndex( ( oldIndex < 0 ) ? 0 : oldIndex );
+-                updateFromCurrentDevice();
+             } ),
+-        [ this ]
++        [ this, oldIndex = m_ui->deviceComboBox->currentIndex() ]
+         {
++            m_ui->deviceComboBox->setCurrentIndex( ( oldIndex < 0 ) ? 0 : oldIndex );
++            updateFromCurrentDevice();
+             m_lastSelectedBootLoaderIndex = -1;
+             if ( m_ui->bootLoaderComboBox->currentIndex() < 0 )
+             {

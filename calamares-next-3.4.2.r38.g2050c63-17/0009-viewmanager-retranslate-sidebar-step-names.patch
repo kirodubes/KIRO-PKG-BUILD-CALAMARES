@@ -1,0 +1,50 @@
+From facc6a5e7d87ae2eae7fa65f2e0ae9f3f95cbab2 Mon Sep 17 00:00:00 2001
+From: kiro <kiro@localhost>
+Date: Tue, 15 Dec 2026 12:38:16 +0100
+Subject: [PATCH] ViewManager: refresh step names in the sidebar after a
+ language change
+
+The QML sidebar binds to the model's display role and never re-reads it, so after
+picking another language on the Welcome page the step bar stayed in the old language
+while the pages themselves were translated. Emit dataChanged for all rows on retranslate,
+deferred to the next event-loop pass so steps that retranslate their own title later
+(Summary) are already updated.
+---
+ src/libcalamaresui/ViewManager.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/src/libcalamaresui/ViewManager.cpp b/src/libcalamaresui/ViewManager.cpp
+index a618cb4..dbb5c47 100644
+--- a/src/libcalamaresui/ViewManager.cpp
++++ b/src/libcalamaresui/ViewManager.cpp
+@@ -28,6 +28,7 @@
+ #include "widgets/TranslationFix.h"
+ 
+ #include <QApplication>
++#include <QTimer>
+ #include <QBoxLayout>
+ #include <QClipboard>
+ #include <QDialogButtonBox>
+@@ -92,6 +93,19 @@ ViewManager::ViewManager( QObject* parent )
+     connect( JobQueue::instance(), &JobQueue::finished, this, &ViewManager::next );
+ 
+     CALAMARES_RETRANSLATE_SLOT( &ViewManager::updateButtonLabels );
++    // Step names (prettyName) are translated: after a language change, tell views of this model
++    // (the QML sidebar caches `display`) that every row's text changed. Deferred to the next event-loop pass:
++    // the ViewManager exists before the steps, so its retranslate runs first, and a step such as Summary only
++    // updates its own title in its later retranslate (Kiro, 2026-12-15).
++    CALAMARES_RETRANSLATE_FOR( this, {
++        QTimer::singleShot( 0, this, [ this ]() {
++            const int n = rowCount();
++            if ( n > 0 )
++            {
++                emit dataChanged( index( 0 ), index( n - 1 ) );
++            }
++        } );
++    } );
+ 
+ #ifdef PRESERVE_FOR_TRANSLATION_PURPOSES
+     tr( "&Yes" );
+-- 
+2.56.1
+
