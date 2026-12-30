@@ -1,4 +1,4 @@
-From 2e4ff373cb7206c721745c45e3d01c9066db2f91 Mon Sep 17 00:00:00 2001
+From 7b87c19d4d60b7119bc2cd257c47351e99673fb6 Mon Sep 17 00:00:00 2001
 From: kiro <kiro@localhost>
 Date: Wed, 30 Dec 2026 11:06:34 +0100
 Subject: [PATCH 21/21] Partition: name the systems on each disk, and ask before
@@ -9,19 +9,24 @@ installer opens on the first one. The list now ends with the systems on the disk
 "Erase disk" on a disk with Windows, and "Replace" on its C:, ask first; os-prober only
 knows the disk with Windows' boot files, so C: partitions (NTFS, BitLocker) are looked at too.
 ---
- src/modules/partition/PartitionViewStep.cpp | 124 +++++++++++++++++++-
- src/modules/partition/PartitionViewStep.h   |   8 ++
- src/modules/partition/core/DeviceModel.cpp  |  59 ++++++----
- src/modules/partition/core/DeviceModel.h    |   8 ++
- src/modules/partition/gui/ChoicePage.cpp    |   7 ++
+ src/modules/partition/PartitionViewStep.cpp | 167 ++++++++++++++++++--
+ src/modules/partition/PartitionViewStep.h   |   8 +
+ src/modules/partition/core/DeviceModel.cpp  |  59 ++++---
+ src/modules/partition/core/DeviceModel.h    |   8 +
+ src/modules/partition/gui/ChoicePage.cpp    |   7 +
  src/modules/partition/gui/ChoicePage.h      |   7 +-
- 6 files changed, 185 insertions(+), 28 deletions(-)
+ 6 files changed, 218 insertions(+), 38 deletions(-)
 
 diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
-index 50cdee606..eca439d28 100644
+index 50cdee606..bf607d7e3 100644
 --- a/src/modules/partition/PartitionViewStep.cpp
 +++ b/src/modules/partition/PartitionViewStep.cpp
-@@ -26,6 +26,7 @@
+@@ -22,10 +22,12 @@
+ #include "gui/PartitionLabelsView.h"
+ #include "gui/PartitionPage.h"
+ #include "partition/FileSystem.h"
++#include "partition/PartitionIterator.h"
+ 
  #include "Branding.h"
  #include "GlobalStorage.h"
  #include "JobQueue.h"
@@ -29,7 +34,16 @@ index 50cdee606..eca439d28 100644
  #include "utils/Gui.h"
  #include "utils/Logger.h"
  #include "utils/QtCompat.h"
-@@ -43,6 +44,8 @@
+@@ -36,6 +38,8 @@
+ 
+ #include <kpmcore/core/device.h>
+ #include <kpmcore/core/partition.h>
++#include <kpmcore/core/partitiontable.h>
++#include <kpmcore/fs/filesystem.h>
+ 
+ #include <QFormLayout>
+ #include <QJsonArray>
+@@ -43,6 +47,8 @@
  #include <QJsonObject>
  #include <QMessageBox>
  #include <QProcess>
@@ -38,7 +52,7 @@ index 50cdee606..eca439d28 100644
  #include <QStackedWidget>
  #include <QtConcurrent/QtConcurrent>
  
-@@ -77,6 +80,8 @@ PartitionViewStep::FSConflictEntry::FSConflictEntry( const QString& conflictingP
+@@ -77,6 +83,8 @@ PartitionViewStep::FSConflictEntry::FSConflictEntry( const QString& conflictingP
      , allowableFilesystems( allowableFilesystemsArg )
  {}
  
@@ -47,14 +61,19 @@ index 50cdee606..eca439d28 100644
  /** @brief Is the Windows on this NTFS partition hibernated (Fast Startup), or not shut down cleanly?
   *
   * The same check as the kiro_ntfscheck job. When the tool is missing or hangs the answer is "no": that job still checks.
-@@ -96,31 +101,96 @@ isWindowsAsleep( const QString& device )
+@@ -96,31 +104,116 @@ isWindowsAsleep( const QString& device )
      return probe.exitCode() >= 13 && probe.exitCode() <= 15;
  }
  
-+/** @brief Is this NTFS partition the C: drive of a Windows? Only reads. */
++/** @brief Is this NTFS partition the C: drive of a Windows? Only reads.
++ *
++ * Only a clear "there is no such folder" is a no. Any other trouble (no answer, a damaged partition) counts as Windows:
++ * one question too many is better than a Windows that is gone.
++ */
 +static bool
 +hasWindowsFolder( const QString& device )
 +{
++    static constexpr int noSuchFolder = 3;
 +    QProcess list;
 +    list.start( QStringLiteral( "ntfsls" ),
 +                { QStringLiteral( "-f" ), QStringLiteral( "-p" ), QStringLiteral( "/Windows/System32" ), device } );
@@ -62,9 +81,11 @@ index 50cdee606..eca439d28 100644
 +    {
 +        list.kill();
 +        list.waitForFinished( 1000 );
-+        return false;
++        cWarning() << "ntfsls gave no answer for" << device << Logger::Continuation << "taking it for Windows.";
++        return true;
 +    }
-+    return list.exitStatus() == QProcess::NormalExit && list.exitCode() == 0;
++    cDebug() << "ntfsls /Windows/System32 on" << device << "exit code" << list.exitCode();
++    return list.exitStatus() != QProcess::NormalExit || list.exitCode() != noSuchFolder;
 +}
 +
 +/** @brief The systems os-prober found, per device node: "Windows" first, other names without their "(...)" */
@@ -108,36 +129,59 @@ index 50cdee606..eca439d28 100644
 +void
 +PartitionViewStep::findWindowsPartitions()
 +{
++    // Which disks are USB or removable. Not the file systems: lsblk has those from udev, and right after the start of
++    // the computer udev may not know them yet.
++    QHash< QString, QJsonObject > properties;
      QProcess lsblk;
      lsblk.start( QStringLiteral( "lsblk" ),
-                  { QStringLiteral( "-J" ), QStringLiteral( "-p" ), QStringLiteral( "-o" ),
-                    QStringLiteral( "NAME,FSTYPE,RM,HOTPLUG,TRAN" ) } );
-     if ( !lsblk.waitForFinished( 20000 ) )
+-                 { QStringLiteral( "-J" ), QStringLiteral( "-p" ), QStringLiteral( "-o" ),
+-                   QStringLiteral( "NAME,FSTYPE,RM,HOTPLUG,TRAN" ) } );
+-    if ( !lsblk.waitForFinished( 20000 ) )
++                 { QStringLiteral( "-J" ), QStringLiteral( "-p" ), QStringLiteral( "-d" ), QStringLiteral( "-o" ),
++                   QStringLiteral( "NAME,RM,HOTPLUG,TRAN" ) } );
++    if ( lsblk.waitForFinished( 20000 ) )
      {
 -        cWarning() << "lsblk gave no answer, no early check for a sleeping Windows.";
-+        cWarning() << "lsblk gave no answer, no early check for Windows partitions.";
-         return;
+-        return;
++        const auto disks = QJsonDocument::fromJson( lsblk.readAllStandardOutput() ).object()[ "blockdevices" ].toArray();
++        for ( const auto& d : disks )
++        {
++            properties.insert( d.toObject()[ "name" ].toString(), d.toObject() );
++        }
      }
-     const auto disks = QJsonDocument::fromJson( lsblk.readAllStandardOutput() ).object()[ "blockdevices" ].toArray();
-     for ( const auto& d : disks )
+-    const auto disks = QJsonDocument::fromJson( lsblk.readAllStandardOutput() ).object()[ "blockdevices" ].toArray();
+-    for ( const auto& d : disks )
++    else
++    {
++        cWarning() << "lsblk gave no answer, every disk counts as an internal one.";
++    }
++
++    using Calamares::Partition::PartitionIterator;
++    const DeviceModel* devices = m_core->deviceModel();
++    for ( int row = 0; row < devices->rowCount(); ++row )
      {
-         const auto disk = d.toObject();
+-        const auto disk = d.toObject();
 -        const bool removable = disk[ "rm" ].toBool() || disk[ "hotplug" ].toBool() || disk[ "tran" ].toString() == "usb";
-+        const bool usb = disk[ "tran" ].toString() == "usb";
-+        const bool removable = disk[ "rm" ].toBool() || disk[ "hotplug" ].toBool() || usb;
-         for ( const auto& c : disk[ "children" ].toArray() )
+-        for ( const auto& c : disk[ "children" ].toArray() )
++        Device* disk = devices->deviceForIndex( devices->index( row ) );
++        const auto property = properties.value( disk->deviceNode() );
++        const bool usb = property[ "tran" ].toString() == "usb";
++        const bool removable = property[ "rm" ].toBool() || property[ "hotplug" ].toBool() || usb;
++        for ( auto it = PartitionIterator::begin( disk ); it != PartitionIterator::end( disk ); ++it )
          {
-             const auto part = c.toObject();
-             const QString device = part[ "name" ].toString();
+-            const auto part = c.toObject();
+-            const QString device = part[ "name" ].toString();
 -            if ( part[ "fstype" ].toString().startsWith( QStringLiteral( "ntfs" ) ) && isWindowsAsleep( device ) )
-+            const QString filesystem = part[ "fstype" ].toString();
-+            const bool ntfs = filesystem.startsWith( QStringLiteral( "ntfs" ) );
++            const QString device = ( *it )->partitionPath();
++            const auto filesystem = ( *it )->fileSystem().type();
++            const bool ntfs = filesystem == FileSystem::Type::Ntfs;
 +
 +            // os-prober only finds the disk with Windows' boot files, and C: can be on another one.
-+            if ( !usb && ( filesystem == QStringLiteral( "BitLocker" ) || ( ntfs && hasWindowsFolder( device ) ) ) )
++            if ( !usb && ( filesystem == FileSystem::Type::BitLocker || ( ntfs && hasWindowsFolder( device ) ) ) )
 +            {
++                cDebug() << "Windows partition:" << device;
 +                m_windowsPartitions.append( device );
-+                QStringList& systems = m_systems[ disk[ "name" ].toString() ];
++                QStringList& systems = m_systems[ disk->deviceNode() ];
 +                if ( !systems.contains( WINDOWS ) )
 +                {
 +                    systems.prepend( WINDOWS );
@@ -147,7 +191,7 @@ index 50cdee606..eca439d28 100644
              {
                  cWarning() << "Windows on" << device << "is hibernated or not shut down cleanly.";
                  m_sleepingWindows.append( device );
-@@ -133,6 +203,21 @@ PartitionViewStep::initPartitionCoreModule()
+@@ -133,6 +226,21 @@ PartitionViewStep::initPartitionCoreModule()
      }
  }
  
@@ -169,7 +213,7 @@ index 50cdee606..eca439d28 100644
  QString
  PartitionViewStep::sleepingWindowsForChoice() const
  {
-@@ -454,6 +539,35 @@ PartitionViewStep::next()
+@@ -454,6 +562,35 @@ PartitionViewStep::next()
              mb.exec();
              return;
          }
@@ -205,7 +249,7 @@ index 50cdee606..eca439d28 100644
          if ( m_config->installChoice() == Config::InstallChoice::Manual )
          {
              if ( !m_manualPartitionPage )
-@@ -537,7 +651,8 @@ PartitionViewStep::isAtEnd() const
+@@ -537,7 +674,8 @@ PartitionViewStep::isAtEnd() const
               || Config::InstallChoice::Alongside == choice )
          {
              // A sleeping Windows: not at the end, so next() is called, and that explains why the user stays here.
@@ -215,7 +259,7 @@ index 50cdee606..eca439d28 100644
          }
          return false;
      }
-@@ -547,6 +662,7 @@ PartitionViewStep::isAtEnd() const
+@@ -547,6 +685,7 @@ PartitionViewStep::isAtEnd() const
  void
  PartitionViewStep::onActivate()
  {

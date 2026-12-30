@@ -15,6 +15,9 @@
 ### Technical Details
 - Patch 0021. The names come from os-prober, which only finds the disk with Windows' boot files. So NTFS partitions with `/Windows/System32` (`ntfsls`, read only) and BitLocker partitions on
   fixed disks count as Windows too.
+- **r38-17, the same day:** on a first start "Replace" on `C:` once gave no question (seen on a KiroTux ISO in QEMU). The check asked `lsblk` for the file systems, and a partition can be gone for a
+  moment while Linux reads the partition list again; repeated with `blockdev --rereadpt` in a loop: r38-16 missed Windows, r38-17 asks. It now uses the file systems the installer read itself, and every
+  answer of `ntfsls` but "no such folder" counts as Windows. Each partition with its result is in the log.
 - `isAtEnd()` is false until the user said yes, so Next calls `next()`, which asks. After "Erase Windows" it calls the view manager's `next()` once more. Coming back to the page asks again.
 - Tested in QEMU with three disks (Windows, empty, `C:` without boot files): Enter, Escape, Erase Windows, Back, replacing `C:`; and no question for the empty disk, a data partition, alongside and manual.
 - Kiro-next ISO v26.12.30: installed next to Windows (Windows disk identical) and over Windows. On picard: two equal SSDs, a real Windows 11 with BitLocker, both questions right.
