@@ -6,7 +6,7 @@ pkgver=3.4.2.r38.g2050c63
 pkgrel=17
 pkgdesc='Distribution-independent installer framework - latest git version'
 arch=('i686' 'x86_64')
-url="https://codeberg.org/erikdubois/calamares"
+url="https://github.com/kirodubes/calamares"
 license=('LGPL')
 conflicts=('calamares-next' 'calamares-git')
 provides=('calamares')
@@ -53,7 +53,7 @@ backup=('usr/share/calamares/modules/bootloader.conf'
         'usr/share/calamares/modules/initcpio.conf'
         'usr/share/calamares/modules/unpackfs.conf')
 
-source=("calamares::git+https://codeberg.org/erikdubois/calamares"
+source=("calamares::git+https://github.com/kirodubes/calamares"
         "cal-kiro.desktop"
         "kiro-trust-launchers.service"
         "kiro-trust-desktop-launchers"

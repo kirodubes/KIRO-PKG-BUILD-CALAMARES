@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 PKGBUILDs and build automation for the **Kiro** Arch-based distro. The two primary deliverables are:
 
-- **`calamares` / `calamares-next`** — versioned build directories for the Calamares installer, built from a Codeberg fork (`erikdubois/calamares`) via chroot.
+- **`calamares` / `calamares-next`** — versioned build directories for the Calamares installer, built from our copy on GitHub (`kirodubes/calamares`) via chroot.
 - **`kiro-calamares-config` / `kiro-calamares-config-next`** — packaging of the Calamares configuration pulled from the matching GitHub repo at build time.
 - **`kiro-dummy`** — placeholder package (`kiro-dummy-git`) that clones `kiro-system-installation`.
 
@@ -58,10 +58,8 @@ Chroot path: `~/Documents/chroot-archlinux`.
 
 ## calamares PKGBUILD specifics
 
-- Source: `git+https://codeberg.org/erikdubois/calamares` (fork).
-- **Never depend on Codeberg when building** (Erik, 2026-12-30, after a 504): export these in the batch, then git takes our fork from its local clone and the recipe stays the same. Fine as long as
-  that clone is at the commit in `pkgver`: `GIT_CONFIG_COUNT=1`, `GIT_CONFIG_KEY_0=url.file://$HOME/Projects/Kiro/calamares-git/erikdubois-calamares.insteadOf`,
-  `GIT_CONFIG_VALUE_0=https://codeberg.org/erikdubois/calamares`.
+- Source: `git+https://github.com/kirodubes/calamares`, our full copy of upstream (moved from Codeberg on 2026-12-30, after a 504 stopped a build). Never build from Codeberg.
+- Newer upstream: fetch from `https://codeberg.org/Calamares/calamares` into a local clone and push it to our copy, branches and tags (the version number needs the tags). Our own changes stay patches in the recipe.
 - `prepare()` copies local `modules/` into `$srcdir/calamares/src/modules/` — patched `bootloader/main.py` and `packages/main.py` live there.
 - Built with Qt6 (`-DWITH_QT6=ON`), several unused modules skipped via `-DSKIP_MODULES`.
 - Installs `cal-kiro.desktop` (to `/usr/share/applications/` and `/home/liveuser/Desktop/`), `calamares-wrapper`, and `calamares_polkit`.

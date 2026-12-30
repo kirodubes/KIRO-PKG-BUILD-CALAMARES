@@ -14,7 +14,8 @@
 - **calamares-next: "Swap to file" works on F2FS** (Erik: "so many things have changed that we should investigate it again"). F2FS left the installer on 2026-10-11, because the first start
   could hang 90 seconds on the swap file. The file is now pinned before it gets its space: active in 0.05 seconds, and hibernation comes back. Built as calamares-next r38-18, with kiro-calamares-config-next 26.12-26;
   `calamares` follows after a complete installation from a Kiro-next ISO.
-- **Building no longer waits for Codeberg** (Erik, after a 504): git takes our fork from the complete copy on the build computer. How: `CLAUDE.md`.
+- **The installer is built from GitHub, no longer from Codeberg** (Erik, after a 504 stopped a build): our copy of Calamares is now `kirodubes/calamares`, with every branch and tag. The recipes of
+  Kiro, Kiro-next and KiroTux use it from their next build.
 
 ### Technical Details
 - Patch 0021. The names come from os-prober, which only finds the disk with Windows' boot files. So NTFS partitions with `/Windows/System32` (`ntfsls`, read only) and BitLocker partitions on
@@ -35,6 +36,7 @@
 - `calamares-3.4.2.r38.g2050c63-15/`: the same files; `CLAUDE.md`: building while Codeberg is down
 - `calamares-next-3.4.2.r38.g2050c63-17/`: `0022-fstab-pin-swapfile-on-f2fs.patch` (new), `PKGBUILD`
 - `calamares-next-3.4.2.r38.g2050c63-18/` (new), `CLAUDE.md`
+- `calamares-3.4.2.r38.g2050c63-17/PKGBUILD`: new source
 
 ## 2026.12.28
 
