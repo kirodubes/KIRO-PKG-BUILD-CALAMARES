@@ -12,7 +12,9 @@
   model had the same name, and the installer opens on the first one. "Erase disk" on a disk with Windows now asks first, with "Go Back" as the default button; so does "Replace a partition" on the `C:` of Windows. In 14 languages. Built as
   calamares-next r38-16; the same patch is in the source of `calamares` now, after two complete installations from a Kiro-next ISO and a test on a real computer.
 - **calamares-next: "Swap to file" works on F2FS** (Erik: "so many things have changed that we should investigate it again"). F2FS left the installer on 2026-10-11, because the first start
-  could hang 90 seconds on the swap file. The file is now pinned before it gets its space: active in 0.05 seconds, and hibernation comes back. Source only, not built yet; `calamares` stays as it is.
+  could hang 90 seconds on the swap file. The file is now pinned before it gets its space: active in 0.05 seconds, and hibernation comes back. Built as calamares-next r38-18, with kiro-calamares-config-next 26.12-26;
+  `calamares` follows after a complete installation from a Kiro-next ISO.
+- **Building no longer waits for Codeberg** (Erik, after a 504): git takes our fork from the complete copy on the build computer. How: `CLAUDE.md`.
 
 ### Technical Details
 - Patch 0021. The names come from os-prober, which only finds the disk with Windows' boot files. So NTFS partitions with `/Windows/System32` (`ntfsls`, read only) and BitLocker partitions on
@@ -32,6 +34,7 @@
 - `calamares-next-3.4.2.r38.g2050c63-15/`: `0021-partition-name-systems-and-ask-before-erasing-windows.patch`, `PKGBUILD`, `calamares_nl.ts`, `lang-fixes.json`
 - `calamares-3.4.2.r38.g2050c63-15/`: the same files; `CLAUDE.md`: building while Codeberg is down
 - `calamares-next-3.4.2.r38.g2050c63-17/`: `0022-fstab-pin-swapfile-on-f2fs.patch` (new), `PKGBUILD`
+- `calamares-next-3.4.2.r38.g2050c63-18/` (new), `CLAUDE.md`
 
 ## 2026.12.28
 
