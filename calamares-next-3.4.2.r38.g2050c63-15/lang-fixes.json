@@ -399,6 +399,38 @@
    "ja": "Windowsを消去",
    "zh_CN": "抹除 Windows",
    "ro": "Șterge Windows"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "Windows is on this partition",
+   "de": "Windows ist auf dieser Partition",
+   "es": "Windows está en esta partición",
+   "fr": "Windows se trouve sur cette partition",
+   "pt_BR": "O Windows está nesta partição",
+   "ru": "В этом разделе находится Windows",
+   "hu": "A Windows ezen a partíción van",
+   "it_IT": "Windows è su questa partizione",
+   "tr_TR": "Windows bu bölümde",
+   "pl": "Na tej partycji jest Windows",
+   "ja": "このパーティションにはWindowsがあります",
+   "zh_CN": "此分区上有 Windows",
+   "ro": "Windows se află pe această partiție"
+  },
+  {
+   "context": "PartitionViewStep",
+   "source": "If you continue, the installation erases it: Windows, its programs and all your files on it. This can't be undone.",
+   "de": "Wenn Sie fortfahren, löscht die Installation diese Partition: Windows, die Programme und alle Ihre Dateien darauf. Das kann nicht rückgängig gemacht werden.",
+   "es": "Si continúa, la instalación la borrará: Windows, sus programas y todos sus archivos. Esto no se puede deshacer.",
+   "fr": "Si vous continuez, l'installation l'efface : Windows, ses programmes et tous vos fichiers. C'est irréversible.",
+   "pt_BR": "Se você continuar, a instalação apagará esta partição: o Windows, os programas e todos os seus arquivos. Isso não pode ser desfeito.",
+   "ru": "Если вы продолжите, установка сотрёт этот раздел: Windows, её программы и все ваши файлы на нём. Отменить это нельзя.",
+   "hu": "Ha folytatja, a telepítés törli ezt a partíciót: a Windowst, a programjait és az összes rajta lévő fájlját. Ez nem vonható vissza.",
+   "it_IT": "Se continui, l'installazione la cancella: Windows, i suoi programmi e tutti i tuoi file. L'operazione non può essere annullata.",
+   "tr_TR": "Devam ederseniz kurulum bu bölümü siler: Windows, programları ve bölümdeki tüm dosyalarınız. Bu işlem geri alınamaz.",
+   "pl": "Jeśli przejdziesz dalej, instalacja wymaże tę partycję: Windows, jego programy i wszystkie twoje pliki. Tego nie można cofnąć.",
+   "ja": "続行すると、このパーティションが消去されます。Windows、そのプログラム、パーティション上のすべてのファイルが失われ、元に戻すことはできません。",
+   "zh_CN": "如果继续，安装程序将抹除此分区：Windows、其中的程序以及您的所有文件。此操作无法撤销。",
+   "ro": "Dacă continui, instalarea șterge această partiție: Windows, programele lui și toate fișierele tale de pe ea. Această acțiune nu poate fi anulată."
   }
  ],
  "replace": {

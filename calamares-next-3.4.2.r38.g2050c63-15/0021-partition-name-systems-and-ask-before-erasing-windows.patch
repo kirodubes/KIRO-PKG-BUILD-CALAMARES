@@ -1,4 +1,4 @@
-From 7b77016d9acd1d07599d2c976f1737371f177883 Mon Sep 17 00:00:00 2001
+From 2e4ff373cb7206c721745c45e3d01c9066db2f91 Mon Sep 17 00:00:00 2001
 From: kiro <kiro@localhost>
 Date: Wed, 30 Dec 2026 11:06:34 +0100
 Subject: [PATCH 21/21] Partition: name the systems on each disk, and ask before
@@ -6,18 +6,19 @@ Subject: [PATCH 21/21] Partition: name the systems on each disk, and ask before
 
 Two disks of the same model were told apart by /dev/sda and /dev/sdb only, and the
 installer opens on the first one. The list now ends with the systems on the disk.
-"Erase disk" on a disk with Windows asks first; os-prober only knows the disk with
-Windows' boot files, so C: partitions (NTFS, BitLocker) are looked at too.
+"Erase disk" on a disk with Windows, and "Replace" on its C:, ask first; os-prober only
+knows the disk with Windows' boot files, so C: partitions (NTFS, BitLocker) are looked at too.
 ---
- src/modules/partition/PartitionViewStep.cpp | 110 +++++++++++++++++++-
- src/modules/partition/PartitionViewStep.h   |   7 ++
- src/modules/partition/core/DeviceModel.cpp  |  59 +++++++----
+ src/modules/partition/PartitionViewStep.cpp | 124 +++++++++++++++++++-
+ src/modules/partition/PartitionViewStep.h   |   8 ++
+ src/modules/partition/core/DeviceModel.cpp  |  59 ++++++----
  src/modules/partition/core/DeviceModel.h    |   8 ++
- src/modules/partition/gui/ChoicePage.h      |   4 +-
- 5 files changed, 161 insertions(+), 27 deletions(-)
+ src/modules/partition/gui/ChoicePage.cpp    |   7 ++
+ src/modules/partition/gui/ChoicePage.h      |   7 +-
+ 6 files changed, 185 insertions(+), 28 deletions(-)
 
 diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
-index 50cdee606..c74a04cf7 100644
+index 50cdee606..eca439d28 100644
 --- a/src/modules/partition/PartitionViewStep.cpp
 +++ b/src/modules/partition/PartitionViewStep.cpp
 @@ -26,6 +26,7 @@
@@ -46,7 +47,7 @@ index 50cdee606..c74a04cf7 100644
  /** @brief Is the Windows on this NTFS partition hibernated (Fast Startup), or not shut down cleanly?
   *
   * The same check as the kiro_ntfscheck job. When the tool is missing or hangs the answer is "no": that job still checks.
-@@ -96,11 +101,63 @@ isWindowsAsleep( const QString& device )
+@@ -96,31 +101,96 @@ isWindowsAsleep( const QString& device )
      return probe.exitCode() >= 13 && probe.exitCode() <= 15;
  }
  
@@ -103,14 +104,13 @@ index 50cdee606..c74a04cf7 100644
 +    findWindowsPartitions();
 +    m_core->deviceModel()->setSystemNames( m_systems );
 +}
-+
+ 
 +void
 +PartitionViewStep::findWindowsPartitions()
 +{
- 
      QProcess lsblk;
      lsblk.start( QStringLiteral( "lsblk" ),
-@@ -108,7 +165,7 @@ PartitionViewStep::initPartitionCoreModule()
+                  { QStringLiteral( "-J" ), QStringLiteral( "-p" ), QStringLiteral( "-o" ),
                     QStringLiteral( "NAME,FSTYPE,RM,HOTPLUG,TRAN" ) } );
      if ( !lsblk.waitForFinished( 20000 ) )
      {
@@ -119,7 +119,13 @@ index 50cdee606..c74a04cf7 100644
          return;
      }
      const auto disks = QJsonDocument::fromJson( lsblk.readAllStandardOutput() ).object()[ "blockdevices" ].toArray();
-@@ -120,7 +177,17 @@ PartitionViewStep::initPartitionCoreModule()
+     for ( const auto& d : disks )
+     {
+         const auto disk = d.toObject();
+-        const bool removable = disk[ "rm" ].toBool() || disk[ "hotplug" ].toBool() || disk[ "tran" ].toString() == "usb";
++        const bool usb = disk[ "tran" ].toString() == "usb";
++        const bool removable = disk[ "rm" ].toBool() || disk[ "hotplug" ].toBool() || usb;
+         for ( const auto& c : disk[ "children" ].toArray() )
          {
              const auto part = c.toObject();
              const QString device = part[ "name" ].toString();
@@ -128,47 +134,59 @@ index 50cdee606..c74a04cf7 100644
 +            const bool ntfs = filesystem.startsWith( QStringLiteral( "ntfs" ) );
 +
 +            // os-prober only finds the disk with Windows' boot files, and C: can be on another one.
-+            QStringList& systems = m_systems[ disk[ "name" ].toString() ];
-+            if ( !removable && !systems.contains( WINDOWS )
-+                 && ( filesystem == QStringLiteral( "BitLocker" ) || ( ntfs && hasWindowsFolder( device ) ) ) )
++            if ( !usb && ( filesystem == QStringLiteral( "BitLocker" ) || ( ntfs && hasWindowsFolder( device ) ) ) )
 +            {
-+                systems.prepend( WINDOWS );
++                m_windowsPartitions.append( device );
++                QStringList& systems = m_systems[ disk[ "name" ].toString() ];
++                if ( !systems.contains( WINDOWS ) )
++                {
++                    systems.prepend( WINDOWS );
++                }
 +            }
 +            if ( ntfs && isWindowsAsleep( device ) )
              {
                  cWarning() << "Windows on" << device << "is hibernated or not shut down cleanly.";
                  m_sleepingWindows.append( device );
-@@ -133,6 +200,17 @@ PartitionViewStep::initPartitionCoreModule()
+@@ -133,6 +203,21 @@ PartitionViewStep::initPartitionCoreModule()
      }
  }
  
 +bool
 +PartitionViewStep::erasesWindows() const
 +{
-+    if ( m_eraseWindowsConfirmed || m_config->installChoice() != Config::InstallChoice::Erase )
++    if ( m_eraseWindowsConfirmed )
 +    {
 +        return false;
 +    }
-+    const auto* disk = m_choicePage->selectedDevice();
++    if ( m_config->installChoice() == Config::InstallChoice::Replace )
++    {
++        return m_windowsPartitions.contains( m_choicePage->selectedPartitionPath() );
++    }
++    const auto* disk = m_config->installChoice() == Config::InstallChoice::Erase ? m_choicePage->selectedDevice() : nullptr;
 +    return disk && m_systems.value( disk->deviceNode() ).contains( WINDOWS );
 +}
 +
  QString
  PartitionViewStep::sleepingWindowsForChoice() const
  {
-@@ -454,6 +532,30 @@ PartitionViewStep::next()
+@@ -454,6 +539,35 @@ PartitionViewStep::next()
              mb.exec();
              return;
          }
 +        if ( erasesWindows() )
 +        {
++            const bool wholeDisk = m_config->installChoice() == Config::InstallChoice::Erase;
++            const QString title = wholeDisk ? tr( "Windows is on this disk" ) : tr( "Windows is on this partition" );
 +            QMessageBox mb( QMessageBox::Warning,
-+                            tr( "Windows is on this disk" ),
-+                            QStringLiteral( "<strong>%1</strong>" ).arg( tr( "Windows is on this disk" ) ),
++                            title,
++                            QStringLiteral( "<strong>%1</strong>" ).arg( title ),
 +                            QMessageBox::NoButton,
 +                            m_widget );
-+            mb.setInformativeText( tr( "If you continue, the installation erases this whole disk: Windows, its "
-+                                       "programs and all your files on it. This can't be undone." ) );
++            mb.setInformativeText( wholeDisk
++                                       ? tr( "If you continue, the installation erases this whole disk: Windows, its "
++                                             "programs and all your files on it. This can't be undone." )
++                                       : tr( "If you continue, the installation erases it: Windows, its programs and "
++                                             "all your files on it. This can't be undone." ) );
 +            auto* back = mb.addButton( QCoreApplication::translate( "Calamares::ViewManager", "Go &Back", "@button" ),
 +                                       QMessageBox::RejectRole );
 +            auto* erase = mb.addButton( tr( "Erase Windows" ), QMessageBox::DestructiveRole );
@@ -187,17 +205,17 @@ index 50cdee606..c74a04cf7 100644
          if ( m_config->installChoice() == Config::InstallChoice::Manual )
          {
              if ( !m_manualPartitionPage )
-@@ -537,7 +639,8 @@ PartitionViewStep::isAtEnd() const
+@@ -537,7 +651,8 @@ PartitionViewStep::isAtEnd() const
               || Config::InstallChoice::Alongside == choice )
          {
              // A sleeping Windows: not at the end, so next() is called, and that explains why the user stays here.
 -            return sleepingWindowsForChoice().isEmpty();
-+            // The same for a disk with Windows that is about to be erased, until the user said yes.
++            // The same for a Windows that is about to be erased, until the user said yes.
 +            return sleepingWindowsForChoice().isEmpty() && !erasesWindows();
          }
          return false;
      }
-@@ -547,6 +650,7 @@ PartitionViewStep::isAtEnd() const
+@@ -547,6 +662,7 @@ PartitionViewStep::isAtEnd() const
  void
  PartitionViewStep::onActivate()
  {
@@ -206,7 +224,7 @@ index 50cdee606..c74a04cf7 100644
  
      // if we're coming back to PVS from the next VS
 diff --git a/src/modules/partition/PartitionViewStep.h b/src/modules/partition/PartitionViewStep.h
-index 00ae3c7c8..7b85adf02 100644
+index 00ae3c7c8..a7ba13cb8 100644
 --- a/src/modules/partition/PartitionViewStep.h
 +++ b/src/modules/partition/PartitionViewStep.h
 @@ -17,6 +17,7 @@
@@ -217,15 +235,16 @@ index 00ae3c7c8..7b85adf02 100644
  #include <QObject>
  #include <QStringList>
  #include <QSet>
-@@ -103,6 +104,12 @@ private:
+@@ -103,6 +104,13 @@ private:
      QStringList m_sleepingWindows;  // on any disk
      QStringList m_sleepingWindowsFixed;  // without USB and removable disks
      QString sleepingWindowsForChoice() const;
 +
 +    /// Systems on each disk (device node), "Windows" first; filled while the disks are read.
 +    QHash< QString, QStringList > m_systems;
++    QStringList m_windowsPartitions;  ///< C: drives, also with BitLocker
 +    void findWindowsPartitions();
-+    bool erasesWindows() const;  ///< "Erase disk" on a disk with Windows, and not confirmed yet
++    bool erasesWindows() const;  ///< "Erase disk" or "Replace" takes Windows away, and not confirmed yet
 +    bool m_eraseWindowsConfirmed = false;
  };
  
@@ -347,21 +366,42 @@ index 71918f64d..f3ea7e62b 100644
  };
  
  #endif /* DEVICEMODEL_H */
+diff --git a/src/modules/partition/gui/ChoicePage.cpp b/src/modules/partition/gui/ChoicePage.cpp
+index 096fbbde6..4d1e26d7a 100644
+--- a/src/modules/partition/gui/ChoicePage.cpp
++++ b/src/modules/partition/gui/ChoicePage.cpp
+@@ -1563,6 +1563,13 @@ ChoicePage::getOsproberEntriesForDevice( Device* device ) const
+     return eList;
+ }
+ 
++QString
++ChoicePage::selectedPartitionPath() const
++{
++    const auto* selection = m_beforePartitionBarsView ? m_beforePartitionBarsView->selectionModel() : nullptr;
++    return selection ? selection->currentIndex().data( PartitionModel::PartitionPathRole ).toString() : QString();
++}
++
+ bool
+ ChoicePage::isNextEnabled() const
+ {
 diff --git a/src/modules/partition/gui/ChoicePage.h b/src/modules/partition/gui/ChoicePage.h
-index e374fbcb5..9a9bf6890 100644
+index e374fbcb5..13a807976 100644
 --- a/src/modules/partition/gui/ChoicePage.h
 +++ b/src/modules/partition/gui/ChoicePage.h
-@@ -86,6 +86,9 @@ public:
+@@ -86,6 +86,12 @@ public:
      void applyActionChoice( Config::InstallChoice choice );
  
      int lastSelectedDeviceIndex();
 +
 +    /// The device chosen in the list of storage devices, or nullptr.
 +    Device* selectedDevice();
++
++    /// The partition chosen for "Replace" or "Alongside", e.g. "/dev/sda3"; empty when there is none.
++    QString selectedPartitionPath() const;
      void setLastSelectedDeviceIndex( int index );
  
  signals:
-@@ -118,7 +121,6 @@ private:
+@@ -118,7 +124,6 @@ private:
       * to the panel's widget.
       */
      QWidget* createBootloaderPanel();

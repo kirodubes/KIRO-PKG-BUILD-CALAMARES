@@ -3350,6 +3350,16 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
     <name>PartitionViewStep</name>
     <message>
         <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
+        <source>Windows is on this partition</source>
+        <translation>Windows staat op deze partitie</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
+        <source>If you continue, the installation erases it: Windows, its programs and all your files on it. This can't be undone.</source>
+        <translation>Als je doorgaat, wist de installatie deze partitie: Windows, de programma's en al je bestanden erop. Dit kan niet ongedaan worden gemaakt.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
         <source>Windows is on this disk</source>
         <translation>Windows staat op deze schijf</translation>
     </message>
