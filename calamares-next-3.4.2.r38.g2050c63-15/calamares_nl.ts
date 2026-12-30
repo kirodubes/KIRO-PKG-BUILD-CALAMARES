@@ -3349,6 +3349,21 @@ Het installatieprogramma zal afsluiten en alle wijzigingen zullen verloren gaan.
 <context>
     <name>PartitionViewStep</name>
     <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
+        <source>Windows is on this disk</source>
+        <translation>Windows staat op deze schijf</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
+        <source>If you continue, the installation erases this whole disk: Windows, its programs and all your files on it. This can't be undone.</source>
+        <translation>Als je doorgaat, wist de installatie deze hele schijf: Windows, de programma's en al je bestanden erop. Dit kan niet ongedaan worden gemaakt.</translation>
+    </message>
+    <message>
+        <location filename="../src/modules/partition/PartitionViewStep.cpp" line="560"/>
+        <source>Erase Windows</source>
+        <translation>Windows wissen</translation>
+    </message>
+    <message>
         <location filename="../src/modules/partition/PartitionViewStep.cpp" line="450"/>
         <source>Windows was not shut down completely</source>
         <translation>Windows is niet volledig afgesloten</translation>

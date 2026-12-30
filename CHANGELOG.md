@@ -5,6 +5,22 @@
 
 ---
 
+## 2026.12.30
+
+### What Changed
+- **calamares-next: the installer says which disk has Windows, and asks before it is erased** (Erik). The list of disks ends with the systems on each disk ("· Windows"): two SSDs of the same
+  model had the same name, and the installer opens on the first one. "Erase disk" on a disk with Windows now asks first, with "Go Back" as the default button. In 14 languages. `calamares` and
+  kirotux-calamares follow after a complete installation from a Kiro-next ISO.
+
+### Technical Details
+- Patch 0021. The names come from os-prober, which only finds the disk with Windows' boot files. So NTFS partitions with `/Windows/System32` (`ntfsls`, read only) and BitLocker partitions on
+  fixed disks count as Windows too.
+- `isAtEnd()` is false until the user said yes, so Next calls `next()`, which asks. After "Erase Windows" it calls the view manager's `next()` once more. Coming back to the page asks again.
+- Tested in QEMU with three disks (Windows, empty, `C:` without boot files): Enter, Escape, Erase Windows, Back, and no question for the empty disk, alongside, replace and manual.
+
+### Files Modified
+- `calamares-next-3.4.2.r38.g2050c63-15/`: `0021-partition-name-systems-and-ask-before-erasing-windows.patch`, `PKGBUILD`, `calamares_nl.ts`, `lang-fixes.json`
+
 ## 2026.12.28
 
 ### What Changed
