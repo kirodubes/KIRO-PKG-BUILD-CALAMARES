@@ -1,0 +1,39 @@
+From 348dec99bee6d5355e7546958a4a7e3a28d8d09d Mon Sep 17 00:00:00 2001
+From: Erik Dubois <erik.dubois@gmail.com>
+Date: Tue, 15 Dec 2026 09:22:30 +0100
+Subject: [PATCH] [fstab] No boot-time fsck for xfs, like btrfs
+
+An xfs root got fs_passno 1, so systemd-fsck runs fsck.xfs at every boot. fsck.xfs
+only does something when a check is forced, and it is a /bin/sh script: in a
+systemd-based initramfs (no shell) it cannot be executed, and every boot logs
+
+  systemd-fsck: fsck: /usr/bin/fsck.xfs: execute failed: No such file or directory
+  systemd-fsck: fsck failed with exit status 8.
+
+Treat xfs like btrfs and write fs_passno 0.
+---
+ src/modules/fstab/main.py | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/modules/fstab/main.py b/src/modules/fstab/main.py
+index bd7ae77c..06e3dab0 100755
+--- a/src/modules/fstab/main.py
++++ b/src/modules/fstab/main.py
+@@ -265,9 +265,12 @@ class FstabGenerator(object):
+ 
+         options = self.get_mount_options(mount_point)
+ 
+-        if mount_point == "/" and filesystem != "btrfs":
++        # btrfs and xfs get no boot-time fsck: fsck.btrfs does nothing, fsck.xfs only runs xfs_repair when a
++        # check is forced, and fsck.xfs is a /bin/sh script that cannot even start in a systemd-based initramfs.
++        no_fsck = filesystem in ("btrfs", "xfs")
++        if mount_point == "/" and not no_fsck:
+             check = 1
+-        elif mount_point and mount_point != "swap" and filesystem != "btrfs":
++        elif mount_point and mount_point != "swap" and not no_fsck:
+             check = 2
+         else:
+             check = 0
+-- 
+2.98.0
+

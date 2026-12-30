@@ -78,6 +78,7 @@ source=("calamares::git+https://codeberg.org/erikdubois/calamares"
         "0018-jobqueue-progress-in-job-thread.patch"
         "0019-partition-names-in-theme-text-color.patch"
         "0020-partition-say-early-that-windows-sleeps.patch"
+        "0021-partition-name-systems-and-ask-before-erasing-windows.patch"
         "calamares_nl.ts"
         "python_nl.po"
         "lang-fixes.py"
@@ -107,10 +108,11 @@ sha256sums=('SKIP'
             'ff225cfd89818f108948fc8a2abd173fd2de5edfe8764c49a331a1572dac05a6'
             '21080fcaedce6ebb4f2f8fad9660c47b9a07682247260c81b1df2590605b5112'
             'cfaab68eeaec80c6c8e6bda7bfd3fbb0952e9c673d6a8971112d93aefb87451e'
-            'bb7bea64e81b4e2fdb2b22c514247a94c8624c5f9cbf3e102c0f138ba89a9b00'
+            '7f1a7668f8135862c223fc3cd8ae8beab7fa99ea089061b0f3846619e491dd95'
+            '260f4c56370fea48e2cef57d0a674838e2360ee46ca8a23d537bff1a8c228d15'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2'
             '35f7a2495d14bf0a39add8534ea64d7a2d49021472748bbeb6367a48d4542526'
-            'cfb2ed194f77dbc22dbc8030f09c21af106dad1a46a260ca1ce043b2887577a3')
+            '3d5eeaa31db93f4c74714f00579b701bed60f4e1dda3bb43e2107de6c6fdc466')
 
 prepare() {
 	#cp -rv ../modules/* "$srcdir/$_pkgname/src/modules/"
@@ -175,6 +177,9 @@ prepare() {
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0019-partition-names-in-theme-text-color.patch"
 
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0020-partition-say-early-that-windows-sleeps.patch"
+
+	# The disk list names the systems on each disk; "Erase disk" and "Replace" ask before Windows is erased.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0021-partition-name-systems-and-ask-before-erasing-windows.patch"
 
 	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"

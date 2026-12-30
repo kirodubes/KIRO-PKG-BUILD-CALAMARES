@@ -59,6 +59,7 @@ Chroot path: `~/Documents/chroot-archlinux`.
 ## calamares PKGBUILD specifics
 
 - Source: `git+https://codeberg.org/erikdubois/calamares` (fork).
+- Codeberg down? Don't wait: copy the mirror `calamares-next-*-4/calamares` into a folder and run the flow with `SRCDEST=<that folder>`; makepkg then only warns. Fine as long as the fork has no new commit.
 - `prepare()` copies local `modules/` into `$srcdir/calamares/src/modules/` — patched `bootloader/main.py` and `packages/main.py` live there.
 - Built with Qt6 (`-DWITH_QT6=ON`), several unused modules skipped via `-DSKIP_MODULES`.
 - Installs `cal-kiro.desktop` (to `/usr/share/applications/` and `/home/liveuser/Desktop/`), `calamares-wrapper`, and `calamares_polkit`.
