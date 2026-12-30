@@ -11,6 +11,8 @@
 - **calamares-next: the installer says which disk has Windows, and asks before it is erased** (Erik). The list of disks ends with the systems on each disk ("· Windows"): two SSDs of the same
   model had the same name, and the installer opens on the first one. "Erase disk" on a disk with Windows now asks first, with "Go Back" as the default button; so does "Replace a partition" on the `C:` of Windows. In 14 languages. Built as
   calamares-next r38-16; the same patch is in the source of `calamares` now, after two complete installations from a Kiro-next ISO and a test on a real computer.
+- **calamares-next: "Swap to file" works on F2FS** (Erik: "so many things have changed that we should investigate it again"). F2FS left the installer on 2026-10-11, because the first start
+  could hang 90 seconds on the swap file. The file is now pinned before it gets its space: active in 0.05 seconds, and hibernation comes back. Source only, not built yet; `calamares` stays as it is.
 
 ### Technical Details
 - Patch 0021. The names come from os-prober, which only finds the disk with Windows' boot files. So NTFS partitions with `/Windows/System32` (`ntfsls`, read only) and BitLocker partitions on
@@ -21,10 +23,15 @@
 - `isAtEnd()` is false until the user said yes, so Next calls `next()`, which asks. After "Erase Windows" it calls the view manager's `next()` once more. Coming back to the page asks again.
 - Tested in QEMU with three disks (Windows, empty, `C:` without boot files): Enter, Escape, Erase Windows, Back, replacing `C:`; and no question for the empty disk, a data partition, alongside and manual.
 - Kiro-next ISO v26.12.30: installed next to Windows (Windows disk identical) and over Windows. On picard: two equal SSDs, a real Windows 11 with BitLocker, both questions right.
+- Patch 0022 (`fstab`): on f2fs `f2fs_io pinfile set` on the empty file, then `fallocate`, in place of writing zeroes. Unpinned, the kernel moves all 8 GiB at the first `swapon` (20.6 s measured on
+  a fast disk with kernel 7.3.11, the next ones 0.01 s); that also makes a `resume_offset=` noted during the installation wrong. The size stays 8 GiB.
+- Tested with the changed files in the live session of Kiro-next v26.12.30 (QEMU), four complete installations: UEFI, BIOS, UEFI encrypted (first starts on a disk limited to 60 MB/s) and F2FS picked by
+  hand in the window. Each time no failed units, and the same session after hibernate. Not tested: a real computer, "Replace" and "alongside" with F2FS.
 
 ### Files Modified
 - `calamares-next-3.4.2.r38.g2050c63-15/`: `0021-partition-name-systems-and-ask-before-erasing-windows.patch`, `PKGBUILD`, `calamares_nl.ts`, `lang-fixes.json`
 - `calamares-3.4.2.r38.g2050c63-15/`: the same files; `CLAUDE.md`: building while Codeberg is down
+- `calamares-next-3.4.2.r38.g2050c63-17/`: `0022-fstab-pin-swapfile-on-f2fs.patch` (new), `PKGBUILD`
 
 ## 2026.12.28
 

@@ -1,0 +1,88 @@
+From: Erik Dubois <erik.dubois@gmail.com>
+Date: Wed, 30 Dec 2026 17:25:00 +0100
+Subject: [PATCH] [fstab] Pin the swap file on f2fs
+
+f2fs moves an unpinned swap file, block by block, at its first swapon: 20 seconds
+for 8 GiB on an SSD, and on a slower disk systemd stops swapon after 90 seconds
+while the boot waits. The move also makes a resume_offset= noted during the
+installation wrong.
+
+Pin the empty file and let fallocate give it its blocks: swapon takes 0.05 seconds
+and the file stays where it is. f2fs_io is part of f2fs-tools, like mkfs.f2fs.
+---
+ src/modules/fstab/main.py | 39 +++++++++++++++++++++++----------------
+ 1 file changed, 23 insertions(+), 16 deletions(-)
+
+diff --git a/src/modules/fstab/main.py b/src/modules/fstab/main.py
+index 014d933..de8df62 100755
+--- a/src/modules/fstab/main.py
++++ b/src/modules/fstab/main.py
+@@ -332,17 +332,21 @@ class FstabGenerator(object):
+             return "defaults"
+ 
+ 
+-def create_swapfile(root_mount_point, root_btrfs):
++def create_swapfile(root_mount_point, root_fs):
+     """
+     Creates /swapfile in @p root_mount_point ; if the root filesystem
+     is on btrfs, then handle some btrfs specific features as well,
+     as documented in
+         https://wiki.archlinux.org/index.php/Swap#Swap_file
+ 
++    On f2fs the file is pinned before it gets its blocks. The kernel moves an
++    unpinned swapfile block by block at its first swapon: 20 seconds for 8 GiB
++    on an SSD, and on a slower disk systemd stops it after 90 seconds.
++
+     The swapfile-creation covers progress from 0.2 to 0.5
+     """
+     libcalamares.job.setprogress(0.2)
+-    if root_btrfs:
++    if root_fs == "btrfs":
+         # btrfs swapfiles must reside on a subvolume that is not snapshotted to prevent file system corruption
+         swapfile_path = os.path.join(root_mount_point, "swap/swapfile")
+         with open(swapfile_path, "wb") as f:
+@@ -352,18 +356,22 @@ def create_swapfile(root_mount_point, root_btrfs):
+         swapfile_path = os.path.join(root_mount_point, "swapfile")
+         with open(swapfile_path, "wb") as f:
+             pass
+-    # Create the swapfile; swapfiles are small-ish
+-    zeroes = bytes(16384)
+-    with open(swapfile_path, "wb") as f:
+-        total = 0
+-        desired_size = 512 * 1024 * 1024  # 512MiB
+-        while total < desired_size:
+-            chunk = f.write(zeroes)
+-            if chunk < 1:
+-                libcalamares.utils.debug("Short write on {!s}, cancelling.".format(swapfile_path))
+-                break
+-            libcalamares.job.setprogress(0.2 + 0.3 * ( total / desired_size ) )
+-            total += chunk
++    desired_size = 512 * 1024 * 1024  # 512MiB
++    if root_fs == "f2fs":
++        libcalamares.utils.host_env_process_output(["f2fs_io", "pinfile", "set", swapfile_path])
++        libcalamares.utils.host_env_process_output(["fallocate", "-l", str(desired_size), swapfile_path])
++    else:
++        # Create the swapfile; swapfiles are small-ish
++        zeroes = bytes(16384)
++        with open(swapfile_path, "wb") as f:
++            total = 0
++            while total < desired_size:
++                chunk = f.write(zeroes)
++                if chunk < 1:
++                    libcalamares.utils.debug("Short write on {!s}, cancelling.".format(swapfile_path))
++                    break
++                libcalamares.job.setprogress(0.2 + 0.3 * ( total / desired_size ) )
++                total += chunk
+     os.chmod(swapfile_path, 0o600)
+     libcalamares.utils.host_env_process_output(["mkswap", swapfile_path])
+     libcalamares.job.setprogress(0.5)
+@@ -429,8 +437,7 @@ def run():
+     if swap_choice is not None:
+         libcalamares.job.setprogress(0.2)
+         root_partitions = [ p["fs"].lower() for p in partitions if p["mountPoint"] == "/" ]
+-        root_btrfs = (root_partitions[0] == "btrfs") if root_partitions else False
+-        create_swapfile(root_mount_point, root_btrfs)
++        create_swapfile(root_mount_point, root_partitions[0] if root_partitions else None)
+ 
+     try:
+         libcalamares.job.setprogress(0.5)
