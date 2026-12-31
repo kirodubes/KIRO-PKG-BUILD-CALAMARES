@@ -5,6 +5,15 @@
 
 ---
 
+## 2026.12.31
+
+### What Changed
+- **calamares r38-18: "Swap to file" works on F2FS**, the same as calamares-next r38-18 (patch 0022), after complete installations from a Kiro-next ISO in QEMU and on picard. Goes together with
+  kiro-calamares-config, which offers F2FS again. First build of `calamares` from our copy on GitHub.
+
+### Files Modified
+- `calamares-3.4.2.r38.g2050c63-17/PKGBUILD`, `0022-fstab-pin-swapfile-on-f2fs.patch` (new there); the flow copies them to `-18`
+
 ## 2026.12.30
 
 ### What Changed
