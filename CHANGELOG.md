@@ -8,11 +8,14 @@
 ## 2027.01.01
 
 ### What Changed
+- **calamares-next: Manual partitioning works next to a hibernated Windows that you delete.** It was refused as soon as you chose Manual. Now it warns and goes on; it stops you only when that
+  partition is still there on leaving the page, kept or resized. Tested in QEMU with an imitation of a hibernated Windows: kept is refused, deleted installs and starts. Built as r38-20.
 - **calamares-next: the "no internet" warning goes away after signing in to Wi-Fi** (Erik, on the Yoga). The installer checked once, at its start. It now checks again every 5 seconds while the
   Welcome page is open, and then also looks up the location. Plugging in the charger clears the battery warning the same way. Built as calamares-next r38-19 and, after
   a complete installation with the same patch on KiroTux, as `calamares` r38-19 (Erik: yes).
 
 ### Technical Details
+- Patch 0024, on top of 0020. Deleted and formatted partitions go to `kiro_ntfscheck` in GlobalStorage `kiroReleasedWindows`; needs kiro-calamares-config-next of the same day.
 - Patch 0023. `ModuleManager::checkRequirements()` already repeated itself for a missing mandatory requirement; now also for a recommended one, only while the first page is open.
   `locale` starts its location lookup again when a check finds internet and the first lookup never ran.
 - Tested with the compiled installer on a hidden screen, with a local web server as "the internet". Arriving after 9 seconds: warning gone at the next check, location looked up. Never

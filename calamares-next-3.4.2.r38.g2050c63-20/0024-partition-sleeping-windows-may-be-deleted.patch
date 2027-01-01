@@ -1,0 +1,137 @@
+From: kiro <kiro@localhost>
+Subject: [PATCH] partition: a sleeping Windows may be deleted in manual partitioning
+
+Patch 0020 refused "Manual partitioning" next to a hibernated Windows, also to somebody who wants to delete it.
+Now it warns there and goes on; the manual page refuses only when that partition is still in the layout (kept or
+resized). Deleted or formatted ones go to the kiro_ntfscheck job in GlobalStorage key kiroReleasedWindows.
+---
+diff --git a/src/modules/partition/PartitionViewStep.cpp b/src/modules/partition/PartitionViewStep.cpp
+index bf607d7..a24d75b 100644
+--- a/src/modules/partition/PartitionViewStep.cpp
++++ b/src/modules/partition/PartitionViewStep.cpp
+@@ -17,12 +17,14 @@
+ #include "core/BootLoaderModel.h"
+ #include "core/DeviceModel.h"
+ #include "core/PartitionCoreModule.h"
++#include "core/PartitionInfo.h"
+ #include "gui/ChoicePage.h"
+ #include "gui/PartitionBarsView.h"
+ #include "gui/PartitionLabelsView.h"
+ #include "gui/PartitionPage.h"
+ #include "partition/FileSystem.h"
+ #include "partition/PartitionIterator.h"
++#include "partition/PartitionQuery.h"
+ 
+ #include "Branding.h"
+ #include "GlobalStorage.h"
+@@ -241,9 +243,39 @@ PartitionViewStep::erasesWindows() const
+     return disk && m_systems.value( disk->deviceNode() ).contains( WINDOWS );
+ }
+ 
++QStringList
++PartitionViewStep::keptSleepingWindows() const
++{
++    using Calamares::Partition::PartitionIterator;
++    QStringList kept;
++    for ( int i = 0; i < m_core->deviceModel()->rowCount(); ++i )
++    {
++        Device* disk = m_core->deviceModel()->deviceForIndex( m_core->deviceModel()->index( i ) );
++        if ( !disk || !disk->partitionTable() )
++        {
++            continue;
++        }
++        for ( auto it = PartitionIterator::begin( disk ); it != PartitionIterator::end( disk ); ++it )
++        {
++            // A new partition can have the device name of the one that was deleted for it.
++            if ( m_sleepingWindowsFixed.contains( ( *it )->partitionPath() )
++                 && !Calamares::Partition::isPartitionNew( *it ) && !PartitionInfo::format( *it ) )
++            {
++                kept.append( ( *it )->partitionPath() );
++            }
++        }
++    }
++    return kept;
++}
++
+ QString
+ PartitionViewStep::sleepingWindowsForChoice() const
+ {
++    if ( m_manualPartitionPage && m_widget->currentWidget() == m_manualPartitionPage )
++    {
++        // Deleted or formatted is fine, resized or kept is not.
++        return keptSleepingWindows().value( 0 );
++    }
+     switch ( m_config->installChoice() )
+     {
+     case Config::InstallChoice::Alongside:
+@@ -544,7 +576,8 @@ PartitionViewStep::widget()
+ void
+ PartitionViewStep::next()
+ {
+-    if ( m_choicePage == m_widget->currentWidget() )
++    const bool onChoicePage = m_choicePage == m_widget->currentWidget();
++    if ( onChoicePage || m_manualPartitionPage == m_widget->currentWidget() )
+     {
+         const QString sleepingWindows = sleepingWindowsForChoice();
+         if ( !sleepingWindows.isEmpty() )
+@@ -560,8 +593,15 @@ PartitionViewStep::next()
+                             m_widget );
+             Calamares::fixButtonLabels( &mb );
+             mb.exec();
+-            return;
++            // Manual goes on after the warning: who deletes this Windows there may install. Its own page checks again.
++            if ( !onChoicePage || m_config->installChoice() != Config::InstallChoice::Manual )
++            {
++                return;
++            }
+         }
++    }
++    if ( onChoicePage )
++    {
+         if ( erasesWindows() )
+         {
+             const bool wholeDisk = m_config->installChoice() == Config::InstallChoice::Erase;
+@@ -679,7 +719,8 @@ PartitionViewStep::isAtEnd() const
+         }
+         return false;
+     }
+-    return true;
++    // The manual page is the end, unless a sleeping Windows is still part of the layout: then next() explains it.
++    return sleepingWindowsForChoice().isEmpty();
+ }
+ 
+ void
+@@ -905,6 +946,21 @@ checkForFilesystemConflicts( PartitionCoreModule* core )
+ void
+ PartitionViewStep::onLeave()
+ {
++    // For the kiro_ntfscheck job, which can't see the layout: these sleeping Windows partitions are deleted or formatted.
++    QStringList released;
++    if ( m_manualPartitionPage && m_widget->currentWidget() == m_manualPartitionPage )
++    {
++        const QStringList kept = keptSleepingWindows();
++        for ( const auto& device : m_sleepingWindowsFixed )
++        {
++            if ( !kept.contains( device ) )
++            {
++                released.append( device );
++            }
++        }
++    }
++    Calamares::JobQueue::instance()->globalStorage()->insert( "kiroReleasedWindows", released );
++
+     if ( m_widget->currentWidget() == m_choicePage )
+     {
+         m_choicePage->onLeave();
+diff --git a/src/modules/partition/PartitionViewStep.h b/src/modules/partition/PartitionViewStep.h
+index a7ba13c..cea4634 100644
+--- a/src/modules/partition/PartitionViewStep.h
++++ b/src/modules/partition/PartitionViewStep.h
+@@ -104,6 +104,7 @@ private:
+     QStringList m_sleepingWindows;  // on any disk
+     QStringList m_sleepingWindowsFixed;  // without USB and removable disks
+     QString sleepingWindowsForChoice() const;
++    QStringList keptSleepingWindows() const;  // manual: still in the layout, not deleted or formatted
+ 
+     /// Systems on each disk (device node), "Windows" first; filled while the disks are read.
+     QHash< QString, QStringList > m_systems;
