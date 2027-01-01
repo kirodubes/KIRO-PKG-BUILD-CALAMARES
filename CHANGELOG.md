@@ -9,7 +9,7 @@
 
 ### What Changed
 - **calamares-next: the "no internet" warning goes away after signing in to Wi-Fi** (Erik, on the Yoga). The installer checked once, at its start. It now checks again every 5 seconds while the
-  Welcome page is open, and then also looks up the location. Plugging in the charger clears the battery warning the same way. In the recipe, not built yet; `calamares` and KiroTux follow
+  Welcome page is open, and then also looks up the location. Plugging in the charger clears the battery warning the same way. Built as calamares-next r38-19; `calamares` and KiroTux follow
   after a complete installation from a Kiro-next ISO.
 
 ### Technical Details

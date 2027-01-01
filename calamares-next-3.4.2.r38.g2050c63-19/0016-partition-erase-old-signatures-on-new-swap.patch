@@ -1,0 +1,123 @@
+From 21527f6e7e35c163fd30fde3f05a36d391676b71 Mon Sep 17 00:00:00 2001
+From: Erik Dubois <erik.dubois@gmail.com>
+Date: Thu, 24 Dec 2026 16:20:30 +0100
+Subject: [PATCH] partition: erase old signatures behind a new swap header
+
+---
+ src/modules/partition/core/KPMHelpers.cpp     | 31 +++++++++++++++++++
+ src/modules/partition/core/KPMHelpers.h       | 13 ++++++++
+ .../partition/jobs/CreatePartitionJob.cpp     |  7 ++++-
+ .../partition/jobs/FormatPartitionJob.cpp     |  4 +++
+ 4 files changed, 54 insertions(+), 1 deletion(-)
+
+diff --git a/src/modules/partition/core/KPMHelpers.cpp b/src/modules/partition/core/KPMHelpers.cpp
+index 45ed51265..80fcc5d1c 100644
+--- a/src/modules/partition/core/KPMHelpers.cpp
++++ b/src/modules/partition/core/KPMHelpers.cpp
+@@ -25,8 +25,13 @@
+ #include <kpmcore/fs/luks.h>
+ #include <kpmcore/util/externalcommand.h>
+ 
++#include <QFile>
+ #include <qregularexpression.h>
+ 
++#include <algorithm>
++
++#include <unistd.h>
++
+ using Calamares::Partition::PartitionIterator;
+ 
+ namespace KPMHelpers
+@@ -351,5 +356,31 @@ execute( Operation& operation, const QString& failureMessage )
+     return Calamares::JobResult::error( failureMessage, l.join( '\n' ) );
+ }
+ 
++void
++eraseStaleSwapSignatures( const Partition& partition )
++{
++    if ( partition.fileSystem().type() != FileSystem::Type::LinuxSwap )
++    {
++        return;
++    }
++
++    // blkid looks for swap headers up to 64 KiB, other signatures sit within the first MiB.
++    const qint64 headerSize = sysconf( _SC_PAGESIZE );
++    const qint64 end = std::min< qint64 >( 1024 * 1024, partition.capacity() );
++    if ( end <= headerSize )
++    {
++        return;
++    }
++
++    const QByteArray zeroes( static_cast< int >( end - headerSize ), '\0' );
++    QFile device( partition.partitionPath() );
++    if ( !device.open( QIODevice::ReadWrite | QIODevice::ExistingOnly | QIODevice::Unbuffered )
++         || !device.seek( headerSize ) || device.write( zeroes ) != zeroes.size() || fsync( device.handle() ) != 0 )
++    {
++        cWarning() << "Could not erase old signatures on swap" << partition.partitionPath() << device.errorString();
++        return;
++    }
++    cDebug() << "Erased old signatures on swap" << partition.partitionPath();
++}
+ 
+ }  // namespace KPMHelpers
+diff --git a/src/modules/partition/core/KPMHelpers.h b/src/modules/partition/core/KPMHelpers.h
+index b8e6fca18..d485d739e 100644
+--- a/src/modules/partition/core/KPMHelpers.h
++++ b/src/modules/partition/core/KPMHelpers.h
+@@ -149,6 +149,19 @@ execute( Operation&& operation, const QString& failureMessage )
+     return execute( operation, failureMessage );
+ }
+ 
++/** @brief Erases old signatures behind the header of a newly made swap @p partition
++ *
++ * mkswap writes only the first page. A swap header that an older partition left
++ * a page or more further on stays there. It is harmless until the system
++ * hibernates: the kernel then turns the first header into "swsuspend", blkid sees
++ * two different types, reports no UUID, and the boot waits forever for the
++ * resume device.
++ *
++ * Does nothing for other file systems, encrypted swap included. A failure is
++ * only logged.
++ */
++void eraseStaleSwapSignatures( const Partition& partition );
++
+ /** @brief Is this an MSDOS partition table?
+  *
+  * Deals with KPMcore deprecations in the TableType enum.
+diff --git a/src/modules/partition/jobs/CreatePartitionJob.cpp b/src/modules/partition/jobs/CreatePartitionJob.cpp
+index 429bf26ff..44ac6fad9 100644
+--- a/src/modules/partition/jobs/CreatePartitionJob.cpp
++++ b/src/modules/partition/jobs/CreatePartitionJob.cpp
+@@ -269,9 +269,14 @@ CreatePartitionJob::exec()
+         return createZfs( m_partition, m_device );
+     }
+ 
+-    return KPMHelpers::execute(
++    auto r = KPMHelpers::execute(
+         NewOperation( *m_device, m_partition ),
+         tr( "The installer failed to create partition on disk '%1'.", "@info" ).arg( m_device->name() ) );
++    if ( r.succeeded() )
++    {
++        KPMHelpers::eraseStaleSwapSignatures( *m_partition );
++    }
++    return r;
+ }
+ 
+ void
+diff --git a/src/modules/partition/jobs/FormatPartitionJob.cpp b/src/modules/partition/jobs/FormatPartitionJob.cpp
+index e373cec40..486bc9573 100644
+--- a/src/modules/partition/jobs/FormatPartitionJob.cpp
++++ b/src/modules/partition/jobs/FormatPartitionJob.cpp
+@@ -81,5 +81,9 @@ FormatPartitionJob::exec()
+         Calamares::System::runCommand( { "xfs_admin", "-O", "bigtime=1", m_partition->partitionPath() },
+                                        std::chrono::seconds( 60 ) );
+     }
++    if ( r.succeeded() )
++    {
++        KPMHelpers::eraseStaleSwapSignatures( *m_partition );
++    }
+     return r;
+ }
+-- 
+2.98.0
+
