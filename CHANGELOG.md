@@ -5,6 +5,22 @@
 
 ---
 
+## 2027.01.01
+
+### What Changed
+- **calamares-next: the "no internet" warning goes away after signing in to Wi-Fi** (Erik, on the Yoga). The installer checked once, at its start. It now checks again every 5 seconds while the
+  Welcome page is open, and then also looks up the location. Plugging in the charger clears the battery warning the same way. In the recipe, not built yet; `calamares` and KiroTux follow
+  after a complete installation from a Kiro-next ISO.
+
+### Technical Details
+- Patch 0023. `ModuleManager::checkRequirements()` already repeated itself for a missing mandatory requirement; now also for a recommended one, only while the first page is open.
+  `locale` starts its location lookup again when a check finds internet and the first lookup never ran.
+- Tested with the compiled installer on a hidden screen, with a local web server as "the internet". Arriving after 9 seconds: warning gone at the next check, location looked up. Never
+  arriving: a check every 5 seconds. After Next: no more checks. The same installer without the patch: one check, the warning stays.
+
+### Files Modified
+- `calamares-next-3.4.2.r38.g2050c63-18/PKGBUILD`, `0023-welcome-check-again-for-recommended-requirements.patch` (new there); the flow copies them to `-19`
+
 ## 2026.12.31
 
 ### What Changed

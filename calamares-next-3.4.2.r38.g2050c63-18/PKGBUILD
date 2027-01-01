@@ -80,6 +80,7 @@ source=("calamares::git+https://github.com/kirodubes/calamares"
         "0020-partition-say-early-that-windows-sleeps.patch"
         "0021-partition-name-systems-and-ask-before-erasing-windows.patch"
         "0022-fstab-pin-swapfile-on-f2fs.patch"
+        "0023-welcome-check-again-for-recommended-requirements.patch"
         "calamares_nl.ts"
         "python_nl.po"
         "lang-fixes.py"
@@ -111,6 +112,7 @@ sha256sums=('SKIP'
             'cfaab68eeaec80c6c8e6bda7bfd3fbb0952e9c673d6a8971112d93aefb87451e'
             '608b40e8bc6078eac43d2858a36cf71232fb26dffa3e93eaa6971576d28e693a'
             '9fa0ca08734c7f96e1d17f9cebc1feb13c5acd8a1abe4bd37897feeb85f66455'
+            'b08441bce2f6dc2effcdca995fb9644235cdc4a716eb8b83d981703bad427508'
             '260f4c56370fea48e2cef57d0a674838e2360ee46ca8a23d537bff1a8c228d15'
             '7590785ff7e251e697d7511532f4409002d34abbd85367e70413c9eb679ca2f2'
             '35f7a2495d14bf0a39add8534ea64d7a2d49021472748bbeb6367a48d4542526'
@@ -185,6 +187,9 @@ prepare() {
 
 	# f2fs moves an unpinned swap file at its first swapon (20 s, or 90 s and killed on a slow disk) and resume_offset= goes wrong.
 	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0022-fstab-pin-swapfile-on-f2fs.patch"
+
+	# The "no internet" warning stayed after signing in to Wi-Fi: the requirements were checked once, at the start.
+	patch -Np1 -d "$srcdir/$_pkgname" -i "$srcdir/0023-welcome-check-again-for-recommended-requirements.patch"
 
 	# Upstream Dutch left 304 strings untranslated and lacks 20 newer ones (Summary lines, "Continue with Installation?"); ship our complete file.
 	cp "$srcdir/calamares_nl.ts" "$srcdir/$_pkgname/lang/calamares_nl.ts"
