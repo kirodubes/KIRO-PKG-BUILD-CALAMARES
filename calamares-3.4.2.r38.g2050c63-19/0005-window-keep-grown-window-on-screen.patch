@@ -1,0 +1,72 @@
+From: Kiro packaging <erik.dubois@gmail.com>
+Subject: [PATCH] window: keep the window on the screen
+
+The window height was bounded by the screen without the title bar and borders,
+and the window was not moved. A long Summary page grew the window past the
+bottom of a 1080p screen, and a branding windowSize of 800 pixels high did the
+same from the start on a 768-pixel screen: Back / Install / Cancel ended below
+the bottom. Fit the window, frame included, once the window manager has framed
+it, and again whenever a page makes it grow.
+---
+--- a/src/calamares/CalamaresWindow.cpp
++++ b/src/calamares/CalamaresWindow.cpp
+@@ -555,6 +555,42 @@ CalamaresWindow::ensureSize( QSize size )
+     auto w = this->size().width();
+ 
+     resize( w, h );
++    keepOnScreen();
++}
++
++void
++CalamaresWindow::keepOnScreen()
++{
++    // The title bar and borders count too: bounding only the inner height let the window reach past the bottom of
++    // the screen (a long Summary page, or a branding windowSize taller than a 768-pixel screen), taking the
++    // Back / Install buttons with it.
++    const QRect available = screen()->availableGeometry();
++    const int frame = qMax( 0, frameGeometry().height() - geometry().height() );
++    const int h = qMin( height(), available.height() - frame );
++    if ( h < height() )
++    {
++        resize( width(), h );
++    }
++
++    // A window placed or grown from the centre can still hang below the screen: move it up so all of it shows.
++    const int bottom = frameGeometry().top() + h + frame - 1;
++    if ( bottom > available.bottom() )
++    {
++        move( frameGeometry().left(), qMax( available.top(), available.bottom() - h - frame + 1 ) );
++    }
++}
++
++void
++CalamaresWindow::moveEvent( QMoveEvent* e )
++{
++    QWidget::moveEvent( e );
++    // The window manager adds the title bar after the window is shown and moves the window down to make room:
++    // that is the first moment the whole height is known, so fit the window once, then leave placement to the user.
++    if ( m_fitPending && isVisible() && frameGeometry().height() > geometry().height() )
++    {
++        m_fitPending = false;
++        keepOnScreen();
++    }
+ }
+ 
+ void
+--- a/src/calamares/CalamaresWindow.h
++++ b/src/calamares/CalamaresWindow.h
+@@ -41,10 +41,14 @@ public Q_SLOTS:
+ 
+ protected:
+     virtual void closeEvent( QCloseEvent* e ) override;
++    void moveEvent( QMoveEvent* e ) override;
+ 
+ private:
++    void keepOnScreen();
++
+     Calamares::DebugWindowManager* m_debugManager = nullptr;
+     Calamares::ViewManager* m_viewManager = nullptr;
++    bool m_fitPending = true;
+ };
+ 
+ #endif  // CALAMARESWINDOW_H

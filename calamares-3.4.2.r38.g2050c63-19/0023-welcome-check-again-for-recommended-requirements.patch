@@ -1,0 +1,54 @@
+Who signed in to Wi-Fi after the installer was open kept seeing "The system is not connected to the Internet", and the location was not
+looked up. Calamares only checks again every 5 seconds for a missing mandatory requirement. Now also for a recommended one, while the first
+page is open. The location is looked up once the internet is there, as long as the Location page was not opened yet.
+
+diff --git a/src/libcalamaresui/modulesystem/ModuleManager.cpp b/src/libcalamaresui/modulesystem/ModuleManager.cpp
+index 6f678a2cd..f1c45cbe6 100644
+--- a/src/libcalamaresui/modulesystem/ModuleManager.cpp
++++ b/src/libcalamaresui/modulesystem/ModuleManager.cpp
+@@ -346,7 +346,22 @@ ModuleManager::checkRequirements()
+              {
+                  if ( m_requirementsModel->satisfiedMandatory() )
+                  {
+-                     /* we're done */ this->requirementsComplete( true );
++                     this->requirementsComplete( true );
++                     // A recommended one (no internet yet, on battery) can still be solved: check again,
++                     // but only on the first page, later pages use what was found.
++                     if ( !m_requirementsModel->satisfiedRequirements() )
++                     {
++                         QTimer::singleShot( std::chrono::seconds( 5 ),
++                                             this,
++                                             [ this ]()
++                                             {
++                                                 const auto* vm = ViewManager::instance();
++                                                 if ( vm && vm->currentStepIndex() <= 0 )
++                                                 {
++                                                     checkRequirements();
++                                                 }
++                                             } );
++                     }
+                  }
+                  else
+                  {
+diff --git a/src/modules/locale/Config.cpp b/src/modules/locale/Config.cpp
+index 43c96f51b..b46798507 100644
+--- a/src/modules/locale/Config.cpp
++++ b/src/modules/locale/Config.cpp
+@@ -540,6 +540,17 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
+     {
+         connect(
+             Calamares::ModuleManager::instance(), &Calamares::ModuleManager::modulesLoaded, this, &Config::startGeoIP );
++        // No internet at the start: look up the location when a later requirements-check finds it.
++        connect( Calamares::ModuleManager::instance(),
++                 &Calamares::ModuleManager::requirementsComplete,
++                 this,
++                 [ this ]()
++                 {
++                     if ( m_geoip && !m_geoipWatcher && Calamares::Network::Manager().hasInternet() )
++                     {
++                         startGeoIP();
++                     }
++                 } );
+     }
+ #endif
+ }
